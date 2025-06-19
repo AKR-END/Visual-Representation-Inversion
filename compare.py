@@ -1,8 +1,8 @@
-from PIL import Image
+from PIL import Image, ImageDraw
 import os
 
 grid_size = 7
-patch_dirs = {'C_OI': 'C_OI', 'C_P_OI': 'C_P_OI', 'P_OI': 'P_OI'}  # relative to this script
+patch_dirs = {'C_OI': 'output_images/cls', 'C_P_OI': 'output_images/cls_patch', 'P_OI': 'output_images/patch'}  # relative to this script
 patch_filenames = [f'patch_{i:02d}.png' for i in range(grid_size * grid_size)]
 
 # Load all left halves for each set
@@ -29,7 +29,7 @@ for idx in range(grid_size * grid_size):
         cell.paste(img, (i * patch_w, 0))
     compare_grid.paste(cell, (col * cell_w, row * patch_h))
 compare_grid.save(os.path.join(patch_dirs['P_OI'], 'grid_compare.png'))
-print('Saved grid image to', os.path.join(patch_dirs['P_OI'], 'grid_compare.png'))
+print('Saved grid image to', os.path.join("DAS", 'grid_compare.png'))
 
 # 7x21 grid: 7x7 grid from each set, side by side (C_OI, C_P_OI, P_OI) (left halves only)
 grid_wide = Image.new('RGB', (patch_w * grid_size * 3, patch_h * grid_size))
@@ -38,5 +38,12 @@ for i, k in enumerate(['C_OI', 'C_P_OI', 'P_OI']):
         row = idx // grid_size
         col = idx % grid_size
         grid_wide.paste(img, ((col + i * grid_size) * patch_w, row * patch_h))
+
+# Draw vertical lines to separate the 3 grids
+line_xs = [patch_w * grid_size, patch_w * grid_size * 2]
+draw = ImageDraw.Draw(grid_wide)
+for x in line_xs:
+    draw.line([(x, 0), (x, patch_h * grid_size)], fill=(255, 0, 0), width=4)
+
 grid_wide.save(os.path.join(patch_dirs['P_OI'], 'grid_compare_wide.png'))
-print('Saved grid image to', os.path.join(patch_dirs['P_OI'], 'grid_compare_wide.png')) 
+print('Saved grid image to', os.path.join("DAS", 'grid_compare_wide.png')) 
