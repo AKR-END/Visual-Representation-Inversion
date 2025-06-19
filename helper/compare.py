@@ -2,7 +2,7 @@ from PIL import Image, ImageDraw, ImageFont
 import os
 
 grid_size = 7
-patch_dirs = {'C_OI': 'output_images/cls', 'C_P_OI': 'output_images/cls_patch', 'P_OI': 'output_images/patch'}  # relative to this script
+patch_dirs = {'C_OI': 'C_OI', 'C_P_OI': 'C_P_OI', 'P_OI': 'P_OI'}  # relative to this script
 patch_filenames = [f'patch_{i:02d}.png' for i in range(grid_size * grid_size)]
 
 # Load all left halves for each set
