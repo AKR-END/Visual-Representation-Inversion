@@ -84,4 +84,15 @@ vertical_grid_with_heading.paste(heading_img, (0, 0))
 vertical_grid_with_heading.paste(vertical_grid, (0, h))
 
 vertical_grid_with_heading.save(os.path.join("output_images",'grid_compare_vertical.png'))
-print('Saved vertical grid image to', os.path.join('DAS', 'grid_compare_vertical.png')) 
+print('Saved vertical grid image to', os.path.join('DAS', 'grid_compare_vertical.png'))
+
+# Split into subplots of 7 rows each (plus heading)
+rows_per_subplot = 7
+num_subplots = len(vertical_rows) // rows_per_subplot
+for i in range(num_subplots):
+    subplot_img = Image.new('RGB', (w//2*4, h*(rows_per_subplot+1)), color='white')
+    subplot_img.paste(heading_img, (0, 0))
+    for j in range(rows_per_subplot):
+        subplot_img.paste(vertical_rows[i*rows_per_subplot + j], (0, (j+1)*h))
+    subplot_img.save(f'grid_compare_vertical_part{i+1}.png')
+    print(f'Saved subplot {i+1} to', os.path.join('DAS', f'grid_compare_vertical_part{i+1}.png')) 
