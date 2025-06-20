@@ -2,7 +2,7 @@ from PIL import Image, ImageDraw, ImageFont
 import os
 
 grid_size = 7
-patch_dirs = {'C_OI': 'C_OI', 'C_P_OI': 'C_P_OI', 'P_OI': 'P_OI'}  # relative to this script
+patch_dirs = {'C_OI': '../output_images/cls_MSE', 'C_P_OI': '../output_images/cls_patch_MSE', 'P_OI': '../output_images/patch_MSE'}  # relative to this script
 patch_filenames = [f'patch_{i:02d}.png' for i in range(grid_size * grid_size)]
 
 # Load all left halves for each set
@@ -32,7 +32,7 @@ draw = ImageDraw.Draw(grid_wide)
 for x in line_xs:
     draw.line([(x, 0), (x, patch_h * grid_size)], fill=(255, 0, 0), width=4)
 
-grid_wide.save(os.path.join("output_images",'grid_compare_wide.png'))
+grid_wide.save(os.path.join("../output_images",'grid_compare_wide_MSE.png'))
 print('Saved grid image to', os.path.join("DAS", 'grid_compare_wide.png'))
 
 # --- New vertical grid: 49 rows of 4 images each ---
@@ -83,7 +83,7 @@ vertical_grid_with_heading = Image.new('RGB', (w//2*4, h*(len(vertical_rows)+1))
 vertical_grid_with_heading.paste(heading_img, (0, 0))
 vertical_grid_with_heading.paste(vertical_grid, (0, h))
 
-vertical_grid_with_heading.save(os.path.join("output_images",'grid_compare_vertical.png'))
+vertical_grid_with_heading.save(os.path.join("../output_images",'grid_compare_vertical_MSE.png'))
 print('Saved vertical grid image to', os.path.join('DAS', 'grid_compare_vertical.png'))
 
 # Split into subplots of 7 rows each (plus heading)
@@ -95,4 +95,4 @@ for i in range(num_subplots):
     for j in range(rows_per_subplot):
         subplot_img.paste(vertical_rows[i*rows_per_subplot + j], (0, (j+1)*h))
     subplot_img.save(f'grid_compare_vertical_part{i+1}.png')
-    print(f'Saved subplot {i+1} to', os.path.join('DAS', f'grid_compare_vertical_part{i+1}.png')) 
+    print(f'Saved subplot {i+1} to', os.path.join('DAS', f'grid_compare_vertical_MSE_part{i+1}.png')) 

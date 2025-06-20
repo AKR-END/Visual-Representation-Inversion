@@ -3,7 +3,7 @@ import numpy as np
 import os
 
 grid_size = 7
-patch_dir = 'C_OI'  # relative to DAS/code
+patch_dir = '../output_images/cls_MSE'  # relative to DAS/code
 patch_filenames = [f'patch_{i:02d}.png' for i in range(grid_size * grid_size)]
 
 # Load all patches and crop to left and right halves
