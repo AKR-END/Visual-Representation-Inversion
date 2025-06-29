@@ -1,0 +1,8 @@
+{"time":"2025-06-29T11:40:14.676482862+05:30","level":"INFO","msg":"stream: starting","core version":"0.20.1","symlink path":"/home2/akr/DAS/code/wandb/run-20250629_114014-wo0izu1f/logs/debug-core.log"}
+{"time":"2025-06-29T11:40:15.104172463+05:30","level":"INFO","msg":"stream: created new stream","id":"wo0izu1f"}
+{"time":"2025-06-29T11:40:15.104235733+05:30","level":"INFO","msg":"stream: started","id":"wo0izu1f"}
+{"time":"2025-06-29T11:40:15.10428752+05:30","level":"INFO","msg":"writer: Do: started","stream_id":"wo0izu1f"}
+{"time":"2025-06-29T11:40:15.104312053+05:30","level":"INFO","msg":"sender: started","stream_id":"wo0izu1f"}
+{"time":"2025-06-29T11:40:15.104348269+05:30","level":"INFO","msg":"handler: started","stream_id":"wo0izu1f"}
+{"time":"2025-06-29T11:40:15.368964057+05:30","level":"ERROR","msg":"HTTP error","status":404,"method":"POST","url":"https://api.wandb.ai/graphql"}
+{"time":"2025-06-29T11:40:15.369096387+05:30","level":"ERROR","msg":"runupserter: failed to init run","error":"returned error 404: {\"data\":{\"upsertBucket\":null},\"errors\":[{\"message\":\"entity your-entity not found during upsertBucket\",\"path\":[\"upsertBucket\"]}]}"}
