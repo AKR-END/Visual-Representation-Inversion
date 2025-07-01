@@ -1,0 +1,71 @@
+2025-07-01 20:35:37,446 INFO    MainThread:1750329 [wandb_init.py:setup_run_log_directory():703] Logging user logs to /home2/akr/DAS/code/wandb/run-20250701_203537-y789xhpy/logs/debug.log
+2025-07-01 20:35:37,446 INFO    MainThread:1750329 [wandb_init.py:setup_run_log_directory():704] Logging internal logs to /home2/akr/DAS/code/wandb/run-20250701_203537-y789xhpy/logs/debug-internal.log
+2025-07-01 20:35:37,446 INFO    MainThread:1750329 [wandb_init.py:init():831] calling init triggers
+2025-07-01 20:35:37,446 INFO    MainThread:1750329 [wandb_init.py:init():836] wandb.init called with sweep_config: {'alpha': 0}
+config: {'epochs': 100, 'batch_size': 32, 'alpha_cls': 0.3, 'large_resolution': 224, 'original_resolution': 224, 'jitter_scale': 0, 'noise_scale': 0.2, 'color_aug': False, '_wandb': {}}
+2025-07-01 20:35:37,448 INFO    MainThread:1750329 [wandb_run.py:_finish():2219] finishing run akr_-iiit-hyderabad/DAS_CLS_Patch_alpha/y789xhpy
+2025-07-01 20:35:37,449 INFO    MainThread:1750329 [wandb_run.py:_atexit_cleanup():2418] got exitcode: 0
+2025-07-01 20:35:37,449 INFO    MainThread:1750329 [wandb_run.py:_restore():2400] restore
+2025-07-01 20:35:37,449 INFO    MainThread:1750329 [wandb_run.py:_restore():2406] restore done
+2025-07-01 20:36:03,645 WARNING MainThread:1750329 [wandb_init.py:init():1613] [no run ID] interrupted
+Traceback (most recent call last):
+  File "/home2/akr/miniconda3/envs/DASpatch/lib/python3.12/site-packages/wandb/sdk/wandb_init.py", line 1609, in init
+    return wi.init(run_settings, run_config, run_printer)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home2/akr/miniconda3/envs/DASpatch/lib/python3.12/site-packages/wandb/sdk/wandb_init.py", line 852, in init
+    self._wl.finish_all_active_runs()
+  File "/home2/akr/miniconda3/envs/DASpatch/lib/python3.12/site-packages/wandb/sdk/wandb_setup.py", line 163, in finish_all_active_runs
+    run.finish()
+  File "/home2/akr/miniconda3/envs/DASpatch/lib/python3.12/site-packages/wandb/sdk/wandb_run.py", line 391, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home2/akr/miniconda3/envs/DASpatch/lib/python3.12/site-packages/wandb/sdk/wandb_run.py", line 436, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home2/akr/miniconda3/envs/DASpatch/lib/python3.12/site-packages/wandb/sdk/wandb_run.py", line 2207, in finish
+    return self._finish(exit_code)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home2/akr/miniconda3/envs/DASpatch/lib/python3.12/site-packages/wandb/sdk/wandb_run.py", line 391, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home2/akr/miniconda3/envs/DASpatch/lib/python3.12/site-packages/wandb/sdk/wandb_run.py", line 2235, in _finish
+    self._atexit_cleanup(exit_code=exit_code)
+  File "/home2/akr/miniconda3/envs/DASpatch/lib/python3.12/site-packages/wandb/sdk/wandb_run.py", line 2430, in _atexit_cleanup
+    self._on_finish()
+  File "/home2/akr/miniconda3/envs/DASpatch/lib/python3.12/site-packages/wandb/sdk/wandb_run.py", line 2681, in _on_finish
+    wait_with_progress(
+  File "/home2/akr/miniconda3/envs/DASpatch/lib/python3.12/site-packages/wandb/sdk/mailbox/wait_with_progress.py", line 24, in wait_with_progress
+    return wait_all_with_progress(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home2/akr/miniconda3/envs/DASpatch/lib/python3.12/site-packages/wandb/sdk/mailbox/wait_with_progress.py", line 87, in wait_all_with_progress
+    return asyncio_compat.run(progress_loop_with_timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home2/akr/miniconda3/envs/DASpatch/lib/python3.12/site-packages/wandb/sdk/lib/asyncio_compat.py", line 30, in run
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home2/akr/miniconda3/envs/DASpatch/lib/python3.12/concurrent/futures/_base.py", line 451, in result
+    self._condition.wait(timeout)
+  File "/home2/akr/miniconda3/envs/DASpatch/lib/python3.12/threading.py", line 355, in wait
+    waiter.acquire()
+KeyboardInterrupt
+2025-07-01 20:36:04,440 INFO    MainThread:1750329 [wandb_init.py:_post_run_cell_hook():592] [no run ID] resuming backend
+2025-07-01 20:37:26,571 INFO    MainThread:1750329 [jupyter.py:save_ipynb():404] [no run ID] not saving jupyter notebook
+2025-07-01 20:37:26,572 INFO    MainThread:1750329 [wandb_init.py:_pre_run_cell_hook():581] [no run ID] pausing backend
+2025-07-01 20:37:26,799 INFO    MainThread:1750329 [wandb_init.py:_post_run_cell_hook():592] [no run ID] resuming backend
+2025-07-01 20:37:57,644 INFO    MainThread:1750329 [jupyter.py:save_ipynb():404] [no run ID] not saving jupyter notebook
+2025-07-01 20:37:57,645 INFO    MainThread:1750329 [wandb_init.py:_pre_run_cell_hook():581] [no run ID] pausing backend
+2025-07-01 20:37:57,699 INFO    MainThread:1750329 [wandb_init.py:_post_run_cell_hook():592] [no run ID] resuming backend
+2025-07-01 20:38:01,944 INFO    MainThread:1750329 [jupyter.py:save_ipynb():404] [no run ID] not saving jupyter notebook
+2025-07-01 20:38:01,944 INFO    MainThread:1750329 [wandb_init.py:_pre_run_cell_hook():581] [no run ID] pausing backend
+2025-07-01 20:38:02,029 INFO    MainThread:1750329 [wandb_init.py:_post_run_cell_hook():592] [no run ID] resuming backend
+2025-07-01 20:38:05,467 INFO    MainThread:1750329 [jupyter.py:save_ipynb():404] [no run ID] not saving jupyter notebook
+2025-07-01 20:38:05,468 INFO    MainThread:1750329 [wandb_init.py:_pre_run_cell_hook():581] [no run ID] pausing backend
+2025-07-01 20:38:06,145 INFO    MainThread:1750329 [pyagent.py:run():318] [no run ID] Starting sweep agent: entity=None, project=None, count=11
+2025-07-01 20:38:07,634 INFO    MsgRouterThr:1750329 [mailbox.py:close():129] [no run ID] Closing mailbox, abandoning 2 handles.
+2025-07-01 20:41:09,942 INFO    MainThread:1750329 [wandb_init.py:_post_run_cell_hook():592] [no run ID] resuming backend
+2025-07-01 20:41:15,632 INFO    MainThread:1750329 [jupyter.py:save_ipynb():404] [no run ID] not saving jupyter notebook
+2025-07-01 20:41:15,633 INFO    MainThread:1750329 [wandb_init.py:_pre_run_cell_hook():581] [no run ID] pausing backend
+2025-07-01 20:41:15,718 INFO    MainThread:1750329 [wandb_init.py:_post_run_cell_hook():592] [no run ID] resuming backend
+2025-07-01 20:41:35,436 INFO    MainThread:1750329 [jupyter.py:save_ipynb():404] [no run ID] not saving jupyter notebook
+2025-07-01 20:41:35,437 INFO    MainThread:1750329 [wandb_init.py:_pre_run_cell_hook():581] [no run ID] pausing backend
+2025-07-01 20:41:35,521 INFO    MainThread:1750329 [wandb_init.py:_post_run_cell_hook():592] [no run ID] resuming backend

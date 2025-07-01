@@ -1,0 +1,16 @@
+{"time":"2025-07-01T20:29:34.389200791+05:30","level":"INFO","msg":"stream: starting","core version":"0.20.1","symlink path":"/home2/akr/DAS/code/wandb/run-20250701_202934-sdrya40s/logs/debug-core.log"}
+{"time":"2025-07-01T20:29:34.867938377+05:30","level":"INFO","msg":"stream: created new stream","id":"sdrya40s"}
+{"time":"2025-07-01T20:29:34.868041277+05:30","level":"INFO","msg":"stream: started","id":"sdrya40s"}
+{"time":"2025-07-01T20:29:34.868085848+05:30","level":"INFO","msg":"writer: Do: started","stream_id":"sdrya40s"}
+{"time":"2025-07-01T20:29:34.868144898+05:30","level":"INFO","msg":"handler: started","stream_id":"sdrya40s"}
+{"time":"2025-07-01T20:29:34.868213304+05:30","level":"INFO","msg":"sender: started","stream_id":"sdrya40s"}
+{"time":"2025-07-01T20:29:35.217244932+05:30","level":"INFO","msg":"Starting system monitor"}
+{"time":"2025-07-01T20:29:35.859391241+05:30","level":"INFO","msg":"Stopping system monitor"}
+{"time":"2025-07-01T20:29:35.859472525+05:30","level":"INFO","msg":"Stopped system monitor"}
+{"time":"2025-07-01T20:29:36.822677109+05:30","level":"INFO","msg":"handler: operation stats","stats":{"operations":[{"desc":"uploading config.yaml","runtime_seconds":0.286686189,"progress":"611B/611B"}],"total_operations":1}}
+{"time":"2025-07-01T20:29:36.953404656+05:30","level":"INFO","msg":"fileTransfer: Close: file transfer manager closed"}
+{"time":"2025-07-01T20:29:37.318561412+05:30","level":"INFO","msg":"stream: closing","id":"sdrya40s"}
+{"time":"2025-07-01T20:29:37.318602575+05:30","level":"INFO","msg":"handler: closed","stream_id":"sdrya40s"}
+{"time":"2025-07-01T20:29:37.318631659+05:30","level":"INFO","msg":"writer: Close: closed","stream_id":"sdrya40s"}
+{"time":"2025-07-01T20:29:37.318646265+05:30","level":"INFO","msg":"sender: closed","stream_id":"sdrya40s"}
+{"time":"2025-07-01T20:29:37.319477354+05:30","level":"INFO","msg":"stream: closed","id":"sdrya40s"}
