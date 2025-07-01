@@ -1,7 +1,0 @@
-{"time":"2025-07-01T10:18:31.401168973+05:30","level":"INFO","msg":"stream: starting","core version":"0.20.1","symlink path":"/home2/akr/DAS/code/wandb/run-20250701_101829-oznzrq6l/logs/debug-core.log"}
-{"time":"2025-07-01T10:18:31.850269794+05:30","level":"INFO","msg":"stream: created new stream","id":"oznzrq6l"}
-{"time":"2025-07-01T10:18:31.850330185+05:30","level":"INFO","msg":"stream: started","id":"oznzrq6l"}
-{"time":"2025-07-01T10:18:31.850401731+05:30","level":"INFO","msg":"writer: Do: started","stream_id":"oznzrq6l"}
-{"time":"2025-07-01T10:18:31.850420751+05:30","level":"INFO","msg":"handler: started","stream_id":"oznzrq6l"}
-{"time":"2025-07-01T10:18:31.850447348+05:30","level":"INFO","msg":"sender: started","stream_id":"oznzrq6l"}
-{"time":"2025-07-01T10:18:32.199013396+05:30","level":"INFO","msg":"Starting system monitor"}
