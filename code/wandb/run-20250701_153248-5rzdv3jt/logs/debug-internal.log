@@ -1,0 +1,13 @@
+{"time":"2025-07-01T15:32:49.004322433+05:30","level":"INFO","msg":"stream: starting","core version":"0.20.1","symlink path":"/home2/akr/DAS/code/wandb/run-20250701_153248-5rzdv3jt/logs/debug-core.log"}
+{"time":"2025-07-01T15:32:49.498652011+05:30","level":"INFO","msg":"stream: created new stream","id":"5rzdv3jt"}
+{"time":"2025-07-01T15:32:49.498731814+05:30","level":"INFO","msg":"stream: started","id":"5rzdv3jt"}
+{"time":"2025-07-01T15:32:49.498784319+05:30","level":"INFO","msg":"writer: Do: started","stream_id":"5rzdv3jt"}
+{"time":"2025-07-01T15:32:49.498801348+05:30","level":"INFO","msg":"sender: started","stream_id":"5rzdv3jt"}
+{"time":"2025-07-01T15:32:49.498844315+05:30","level":"INFO","msg":"handler: started","stream_id":"5rzdv3jt"}
+{"time":"2025-07-01T15:32:49.904225274+05:30","level":"INFO","msg":"Starting system monitor"}
+{"time":"2025-07-01T15:32:52.289028602+05:30","level":"INFO","msg":"Pausing system monitor"}
+{"time":"2025-07-01T15:33:26.334882826+05:30","level":"INFO","msg":"Resuming system monitor"}
+{"time":"2025-07-01T15:35:19.190142307+05:30","level":"INFO","msg":"Pausing system monitor"}
+{"time":"2025-07-01T15:35:19.23129996+05:30","level":"INFO","msg":"Resuming system monitor"}
+{"time":"2025-07-01T15:35:28.854640202+05:30","level":"INFO","msg":"Pausing system monitor"}
+{"time":"2025-07-01T15:35:28.895296013+05:30","level":"INFO","msg":"Resuming system monitor"}
