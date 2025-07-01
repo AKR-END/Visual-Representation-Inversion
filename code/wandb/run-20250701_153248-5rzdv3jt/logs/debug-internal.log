@@ -11,3 +11,17 @@
 {"time":"2025-07-01T15:35:19.23129996+05:30","level":"INFO","msg":"Resuming system monitor"}
 {"time":"2025-07-01T15:35:28.854640202+05:30","level":"INFO","msg":"Pausing system monitor"}
 {"time":"2025-07-01T15:35:28.895296013+05:30","level":"INFO","msg":"Resuming system monitor"}
+{"time":"2025-07-01T15:37:00.99978426+05:30","level":"INFO","msg":"Pausing system monitor"}
+{"time":"2025-07-01T15:37:01.043278367+05:30","level":"INFO","msg":"Resuming system monitor"}
+{"time":"2025-07-01T15:37:26.948359152+05:30","level":"INFO","msg":"Pausing system monitor"}
+{"time":"2025-07-01T15:37:26.991266714+05:30","level":"INFO","msg":"Resuming system monitor"}
+{"time":"2025-07-01T15:37:45.363372244+05:30","level":"INFO","msg":"Pausing system monitor"}
+{"time":"2025-07-01T15:37:45.407467337+05:30","level":"INFO","msg":"Stopping system monitor"}
+{"time":"2025-07-01T15:37:45.407578512+05:30","level":"INFO","msg":"Stopped system monitor"}
+{"time":"2025-07-01T15:37:46.394712446+05:30","level":"INFO","msg":"handler: operation stats","stats":{"operations":[{"desc":"uploading output.log","runtime_seconds":0.665913074},{"desc":"uploading wandb-summary.json","runtime_seconds":0.665892848},{"desc":"uploading config.yaml","runtime_seconds":0.270115134}],"total_operations":3}}
+{"time":"2025-07-01T15:37:51.398098721+05:30","level":"INFO","msg":"fileTransfer: Close: file transfer manager closed"}
+{"time":"2025-07-01T15:37:51.845797252+05:30","level":"INFO","msg":"stream: closing","id":"5rzdv3jt"}
+{"time":"2025-07-01T15:37:51.845828357+05:30","level":"INFO","msg":"handler: closed","stream_id":"5rzdv3jt"}
+{"time":"2025-07-01T15:37:51.845845012+05:30","level":"INFO","msg":"writer: Close: closed","stream_id":"5rzdv3jt"}
+{"time":"2025-07-01T15:37:51.845979692+05:30","level":"INFO","msg":"sender: closed","stream_id":"5rzdv3jt"}
+{"time":"2025-07-01T15:37:51.846890152+05:30","level":"INFO","msg":"stream: closed","id":"5rzdv3jt"}
