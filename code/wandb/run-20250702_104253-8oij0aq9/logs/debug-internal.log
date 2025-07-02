@@ -1,0 +1,21 @@
+{"time":"2025-07-02T10:42:53.076026794+05:30","level":"INFO","msg":"stream: starting","core version":"0.20.1","symlink path":"/home2/akr/DAS/code/wandb/run-20250702_104253-8oij0aq9/logs/debug-core.log"}
+{"time":"2025-07-02T10:42:53.501148404+05:30","level":"INFO","msg":"stream: created new stream","id":"8oij0aq9"}
+{"time":"2025-07-02T10:42:53.501238878+05:30","level":"INFO","msg":"stream: started","id":"8oij0aq9"}
+{"time":"2025-07-02T10:42:53.50124664+05:30","level":"INFO","msg":"handler: started","stream_id":"8oij0aq9"}
+{"time":"2025-07-02T10:42:53.50129306+05:30","level":"INFO","msg":"writer: Do: started","stream_id":"8oij0aq9"}
+{"time":"2025-07-02T10:42:53.501292498+05:30","level":"INFO","msg":"sender: started","stream_id":"8oij0aq9"}
+{"time":"2025-07-02T10:42:53.854137763+05:30","level":"INFO","msg":"Starting system monitor"}
+{"time":"2025-07-02T10:42:57.564508597+05:30","level":"INFO","msg":"Pausing system monitor"}
+{"time":"2025-07-02T10:43:35.507789735+05:30","level":"INFO","msg":"Resuming system monitor"}
+{"time":"2025-07-02T10:44:05.829056187+05:30","level":"INFO","msg":"Pausing system monitor"}
+{"time":"2025-07-02T10:44:05.871242061+05:30","level":"INFO","msg":"Resuming system monitor"}
+{"time":"2025-07-02T10:44:16.529178781+05:30","level":"INFO","msg":"Pausing system monitor"}
+{"time":"2025-07-02T10:44:16.571360314+05:30","level":"INFO","msg":"Stopping system monitor"}
+{"time":"2025-07-02T10:44:16.571458978+05:30","level":"INFO","msg":"Stopped system monitor"}
+{"time":"2025-07-02T10:44:17.561398873+05:30","level":"INFO","msg":"handler: operation stats","stats":{"operations":[{"desc":"uploading config.yaml","runtime_seconds":0.352908652,"progress":"837B/837B"}],"total_operations":1}}
+{"time":"2025-07-02T10:44:17.605558638+05:30","level":"INFO","msg":"fileTransfer: Close: file transfer manager closed"}
+{"time":"2025-07-02T10:44:17.990715802+05:30","level":"INFO","msg":"stream: closing","id":"8oij0aq9"}
+{"time":"2025-07-02T10:44:17.990765489+05:30","level":"INFO","msg":"handler: closed","stream_id":"8oij0aq9"}
+{"time":"2025-07-02T10:44:17.990793683+05:30","level":"INFO","msg":"writer: Close: closed","stream_id":"8oij0aq9"}
+{"time":"2025-07-02T10:44:17.990839816+05:30","level":"INFO","msg":"sender: closed","stream_id":"8oij0aq9"}
+{"time":"2025-07-02T10:44:17.991864075+05:30","level":"INFO","msg":"stream: closed","id":"8oij0aq9"}

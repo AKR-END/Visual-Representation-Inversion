@@ -1,0 +1,19 @@
+{"time":"2025-07-02T10:36:09.734724348+05:30","level":"INFO","msg":"stream: starting","core version":"0.20.1","symlink path":"/home2/akr/DAS/code/wandb/run-20250702_103609-blw0kjvs/logs/debug-core.log"}
+{"time":"2025-07-02T10:36:10.19788555+05:30","level":"INFO","msg":"stream: created new stream","id":"blw0kjvs"}
+{"time":"2025-07-02T10:36:10.197978794+05:30","level":"INFO","msg":"stream: started","id":"blw0kjvs"}
+{"time":"2025-07-02T10:36:10.198051354+05:30","level":"INFO","msg":"writer: Do: started","stream_id":"blw0kjvs"}
+{"time":"2025-07-02T10:36:10.198102214+05:30","level":"INFO","msg":"handler: started","stream_id":"blw0kjvs"}
+{"time":"2025-07-02T10:36:10.198146531+05:30","level":"INFO","msg":"sender: started","stream_id":"blw0kjvs"}
+{"time":"2025-07-02T10:36:10.615830219+05:30","level":"INFO","msg":"Starting system monitor"}
+{"time":"2025-07-02T10:36:22.015892384+05:30","level":"INFO","msg":"Pausing system monitor"}
+{"time":"2025-07-02T10:36:51.609215743+05:30","level":"INFO","msg":"Resuming system monitor"}
+{"time":"2025-07-02T10:37:25.182101546+05:30","level":"INFO","msg":"Pausing system monitor"}
+{"time":"2025-07-02T10:37:25.223386563+05:30","level":"INFO","msg":"Stopping system monitor"}
+{"time":"2025-07-02T10:37:25.223447388+05:30","level":"INFO","msg":"Stopped system monitor"}
+{"time":"2025-07-02T10:37:26.207382286+05:30","level":"INFO","msg":"handler: operation stats","stats":{"operations":[{"desc":"uploading config.yaml","runtime_seconds":0.343390036,"progress":"837B/837B"}],"total_operations":1}}
+{"time":"2025-07-02T10:37:26.242177024+05:30","level":"INFO","msg":"fileTransfer: Close: file transfer manager closed"}
+{"time":"2025-07-02T10:37:26.611135381+05:30","level":"INFO","msg":"stream: closing","id":"blw0kjvs"}
+{"time":"2025-07-02T10:37:26.611172877+05:30","level":"INFO","msg":"handler: closed","stream_id":"blw0kjvs"}
+{"time":"2025-07-02T10:37:26.611193228+05:30","level":"INFO","msg":"writer: Close: closed","stream_id":"blw0kjvs"}
+{"time":"2025-07-02T10:37:26.611209084+05:30","level":"INFO","msg":"sender: closed","stream_id":"blw0kjvs"}
+{"time":"2025-07-02T10:37:26.612197583+05:30","level":"INFO","msg":"stream: closed","id":"blw0kjvs"}
