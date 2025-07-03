@@ -59,6 +59,11 @@ def real_to_raw_image(real_image,eps=1e-5):
   tanh_result = torch.clip(real_image,eps,1-eps)*2.0-1.0
   return torch.arctanh(tanh_result)
 
+def get_many_text_features(model, tokenizer, texts):
+  tokenized_text = tokenizer(texts).to("cuda")
+  text_features = model.encode_text(tokenized_text)
+  return text_features
+
 def get_many_image_features(model, batch_of_images, vision_model):
   inputs = batch_of_images.to("cuda")
   # clip_image_features = model.encode_image(batch_of_images)
@@ -139,14 +144,13 @@ def make_image_augmentations(
     clip = True,
     jitter_scale = 3,
     noise_scale = 0.1,
-    color_aug = False,
     ):
 
   images_collected = []
 
   for _ in range(count):
     image_resized_now = image_in
-    image_resized_now = add_jitter(image_resized_now,size=0) if jitter_scale is not None else add_jitter(image_resized_now,size=0)
+    image_resized_now = add_jitter(image_resized_now,size=jitter_scale) if jitter_scale is not None else add_jitter(image_resized_now,size=0)
     image_resized_now = add_noise(image_resized_now,scale=noise_scale) if noise_scale is not None else image_resized_now
     images_collected.append(image_resized_now)
 
@@ -226,7 +230,7 @@ def generate_image(
         device="cuda",
         requires_grad=True
     )
-        for res in resolutions
+        for res in [1,3,7,14,28,56,112,224]
     ]
 
   optimizer = SGD(all_image_perturbations,lr=lr)#, weight_decay=1e-5)
@@ -300,7 +304,6 @@ def generate_image(
           augmentation_copies_to_use,
           jitter_scale=jitter_scale_to_use,
           noise_scale=noise_scale_to_use,
-          color_aug= True,
         )
         # image_variations = image_to_augment.to("cuda")
 
@@ -333,38 +336,20 @@ def generate_image(
     ell_infty = np.max(np.abs(collected_images[-1][0]-collected_images[0][0]))*255
 
     if step % step_to_show == 0:
-      wandb.log({
-        f"loss_{image_id}": loss,
-        f"epoch_{image_id}": step,
-        f"Intermediate_image_{image_id}": wandb.Image(collected_images[-1][0].transpose([1,2,0]))
-      })
+      if image_id is None:
+        wandb.log({
+          f"loss": loss,
+          f"epoch": step,
+          f"Intermediate_image": wandb.Image(collected_images[-1][0].transpose([1,2,0]))
+        })
+      else:
+         wandb.log({
+          f"loss_{image_id}": loss,
+          f"epoch_{image_id}": step,
+          f"Intermediate_image_{image_id}": wandb.Image(collected_images[-1][0].transpose([1,2,0]))
+        })
 
       print(f"step={step} {losses} ell_infty={int(ell_infty*10)/10}/255")
-
-      plt.figure(figsize=(3*5.5,multiple_generations_at_once*5),dpi=75)
-      for version_i in range(multiple_generations_at_once):
-        plt.subplot(multiple_generations_at_once,3,1+version_i*3)
-        plt.imshow(
-          np.clip((collected_images[0][version_i].transpose([1,2,0])*255).astype(np.uint8),0,255)
-        )
-        plt.xticks([],[])
-        plt.yticks([],[])
-
-        plt.subplot(multiple_generations_at_once,3,2+version_i*3)
-        plt.imshow(
-          np.clip((collected_images[-1][version_i].transpose([1,2,0])*255).astype(np.uint8),0,255)
-        )
-        plt.xticks([],[])
-        plt.yticks([],[])
-
-        plt.subplot(multiple_generations_at_once,3,3+version_i*3)
-        plt.imshow(
-          np.clip(((0.5+(collected_images[-1][version_i]-collected_images[0][version_i]).transpose([1,2,0]))*255).astype(np.uint8),0,255)
-        )
-        plt.xticks([],[])
-        plt.yticks([],[])
-
-      plt.show()
 
   perturbation_images = []
   for i, p in enumerate(all_image_perturbations):
@@ -375,16 +360,29 @@ def generate_image(
     data = Image.fromarray((data*255).astype(np.uint8))
     data = data.resize((224, 224), resample=Image.NEAREST)
     data = np.array(data)
-    perturbation_images.append(data)
-  
-  perturbation_images = np.stack(perturbation_images)
+    if image_id is None:
+      wandb.log({
+        "Resolution": i+1,
+        "Resolution_image": wandb.Image(data),
+      })
+    else:
+      wandb.log({
+        f"Resolution_{image_id}": i+1,
+        f"Resolution_image_{image_id}": wandb.Image(data),
+      })
 
-  wandb.log({
-    f"Final_image_{image_id}": wandb.Image(collected_images[-1][0].transpose([1,2,0])),
-    f"Ground_truth_{image_id}": wandb.Image(guiding_images_tensor[0].permute([1,2,0]).numpy()),
-    f"Resolutions_{image_id}": wandb.Video(perturbation_images, fps=1, format="mp4"),
-    f"alpha_{image_id}": alpha,
-  })
+  if image_id is None:
+    wandb.log({
+      f"Final_image": wandb.Image(collected_images[-1][0].transpose([1,2,0])),
+      f"Ground_truth": wandb.Image(guiding_images_tensor[0].permute([1,2,0]).numpy()),
+      f"alpha": alpha,
+    })
+  else:
+    wandb.log({
+      f"Final_image_{image_id}": wandb.Image(collected_images[-1][0].transpose([1,2,0])),
+      f"Ground_truth_{image_id}": wandb.Image(guiding_images_tensor[0].permute([1,2,0]).numpy()),
+      f"alpha_{image_id}": alpha,
+    })
   return collected_images
 
 class ImageDataset(Dataset):
@@ -451,14 +449,15 @@ if __name__ == "__main__":
     guiding_images_batch = batch
 
     run = wandb.init(
-        project="",
-        name="",
+        project="DAS",
+        name="Reduced Reolutions_2000",
         config={
-            "epochs": 140,
+            "epochs": 2000,
             "batch_size": 32,
             "alpha_cls": 0.3,
             "large_resolution": 224,
             "original_resolution": 224,
+            "resolutions": [1,3,7,14,28,56,112,224],
             "jitter_scale": 0,
             "noise_scale": 0.2,
             "color_aug": False,
@@ -467,9 +466,10 @@ if __name__ == "__main__":
 
     collected_images = generate_image(
         models_and_tokenizers_to_use,
-        steps = 140,
+        steps = 2000,
         target_texts_and_values = [],
         guiding_images_tensor = guiding_images_batch,
+        jitter_scale = 0,
         image_id = None,
         alpha = 0.3,
     ) 
