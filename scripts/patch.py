@@ -135,6 +135,13 @@ def add_jitter(x,size=3,res=224):
   x = x[:,:,(in_res-res)//2:(in_res-res)//2+res,(in_res-res)//2:(in_res-res)//2+res]
   return x
 
+def apply_color_augmentations(x, p_grayscale=0.1, brightness=0.4, contrast=0.4, saturation=0.4, hue=0.1):
+  transform = transforms.Compose([
+      transforms.RandomGrayscale(p=p_grayscale),
+      transforms.ColorJitter(brightness=brightness, contrast=contrast, saturation=saturation, hue=hue),
+  ])
+  return transform(x)
+
 def add_noise(x,scale=0.1):
   return x + (torch.rand_like(x))*scale
 
@@ -144,6 +151,7 @@ def make_image_augmentations(
     clip = True,
     jitter_scale = 3,
     noise_scale = 0.1,
+    colour_aug = False,
     ):
 
   images_collected = []
@@ -152,6 +160,7 @@ def make_image_augmentations(
     image_resized_now = image_in
     image_resized_now = add_jitter(image_resized_now,size=jitter_scale) if jitter_scale is not None else add_jitter(image_resized_now,size=0)
     image_resized_now = add_noise(image_resized_now,scale=noise_scale) if noise_scale is not None else image_resized_now
+    image_resized_now = apply_color_augmentations(image_resized_now) if colour_aug else image_resized_now
     images_collected.append(image_resized_now)
 
   return torch.clip((torch.concatenate(images_collected,axis=0)),0,1) if clip else (torch.concatenate(images_collected,axis=0))
@@ -162,12 +171,13 @@ def generate_image(
   starting_image = None,
   original_resolution = 224,
   large_resolution = 224, # adding the buffer on the side
-  resolutions = range(1,225),
+  resolutions = [1,3,7,14,28,56,112,224],
   batch_size = 32,
   lr = 2e-1,
   steps = 100,
   jitter_scale = 56, #x-y pixel jitter
   noise_scale = 0.2,
+  colour_aug = False,
   augmentation_copies = 32, #how many augmentations to get a gradient from at once
   greyscale_only = False,
   gradient_sign_only = False, # to get only the gradient signs, needs 1e4 smaller LR or so
@@ -230,10 +240,10 @@ def generate_image(
         device="cuda",
         requires_grad=True
     )
-        for res in [1,3,7,14,28,56,112,224]
+        for res in resolutions
     ]
 
-  optimizer = SGD(all_image_perturbations,lr=lr)#, weight_decay=1e-5)
+  optimizer = Adam(all_image_perturbations,lr=lr)#, weight_decay=1e-5)
 
   # Scheduler setup -- just constant works well!
   scheduler = LambdaLR(optimizer, lambda step: 1.0)
@@ -297,6 +307,7 @@ def generate_image(
         augmentation_copies_to_use = augmentation_copies
         jitter_scale_to_use = jitter_scale
         noise_scale_to_use = noise_scale
+        colour_aug_to_use = colour_aug
 
         image_variations = make_image_augmentations(
           image_to_augment.to("cuda"),
@@ -304,6 +315,7 @@ def generate_image(
           augmentation_copies_to_use,
           jitter_scale=jitter_scale_to_use,
           noise_scale=noise_scale_to_use,
+          colour_aug=colour_aug_to_use,
         )
         # image_variations = image_to_augment.to("cuda")
 
@@ -452,24 +464,26 @@ if __name__ == "__main__":
         project="DAS",
         name="Reduced Reolutions_2000",
         config={
-            "epochs": 2000,
-            "batch_size": 32,
-            "alpha_cls": 0.3,
             "large_resolution": 224,
-            "original_resolution": 224,
             "resolutions": [1,3,7,14,28,56,112,224],
+            "epochs": 2000,
             "jitter_scale": 0,
             "noise_scale": 0.2,
             "color_aug": False,
+            "alpha": 0.3,
         }
     )
 
     collected_images = generate_image(
         models_and_tokenizers_to_use,
-        steps = 2000,
         target_texts_and_values = [],
-        guiding_images_tensor = guiding_images_batch,
+        large_resolution = 224,
+        resolutions = [1,3,7,14,28,56,112,224],
+        steps = 2000,
         jitter_scale = 0,
+        noise_scale = 0.2,
+        colour_aug = True,
+        guiding_images_tensor = guiding_images_batch,
         image_id = None,
         alpha = 0.3,
     ) 
