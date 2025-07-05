@@ -1,0 +1,16 @@
+{"time":"2025-07-05T19:16:25.43616685+05:30","level":"INFO","msg":"stream: starting","core version":"0.20.1","symlink path":"/home2/akr/DAS/scripts/wandb/run-20250705_191625-0tbhz37p/logs/debug-core.log"}
+{"time":"2025-07-05T19:16:25.851575335+05:30","level":"INFO","msg":"stream: created new stream","id":"0tbhz37p"}
+{"time":"2025-07-05T19:16:25.851640181+05:30","level":"INFO","msg":"stream: started","id":"0tbhz37p"}
+{"time":"2025-07-05T19:16:25.851713195+05:30","level":"INFO","msg":"writer: Do: started","stream_id":"0tbhz37p"}
+{"time":"2025-07-05T19:16:25.851732105+05:30","level":"INFO","msg":"sender: started","stream_id":"0tbhz37p"}
+{"time":"2025-07-05T19:16:25.851757735+05:30","level":"INFO","msg":"handler: started","stream_id":"0tbhz37p"}
+{"time":"2025-07-05T19:16:26.189650956+05:30","level":"INFO","msg":"Starting system monitor"}
+{"time":"2025-07-05T19:27:39.117016741+05:30","level":"INFO","msg":"Stopping system monitor"}
+{"time":"2025-07-05T19:27:39.117256807+05:30","level":"INFO","msg":"Stopped system monitor"}
+{"time":"2025-07-05T19:27:40.119337338+05:30","level":"INFO","msg":"handler: operation stats","stats":{"operations":[{"desc":"uploading media/images/Resolution_image_2_768_c215d3bbfef5d0fdfe56.png","runtime_seconds":0.91007639,"progress":"676B/676B"},{"desc":"uploading media/images/Resolution_image_2_775_827448e207eaf9bdaec6.png","runtime_seconds":0.850553103,"progress":"82.8KB/82.8KB"},{"desc":"uploading media/images/Final_image_2_776_a15efc8a26797431d895.png","runtime_seconds":0.85054076,"progress":"58.1KB/58.1KB"},{"desc":"uploading media/images/Ground_truth_2_776_d875854ddf04a3a3d957.png","runtime_seconds":0.850534976,"progress":"64.5KB/64.5KB"},{"desc":"uploading output.log","runtime_seconds":0.657122452,"progress":"37.9KB/37.9KB"},{"desc":"uploading wandb-summary.json","runtime_seconds":0.657102392,"progress":"3.1KB/3.1KB"},{"desc":"uploading config.yaml","runtime_seconds":0.392371716,"progress":"888B/888B"}],"total_operations":7}}
+{"time":"2025-07-05T19:27:41.023782671+05:30","level":"INFO","msg":"fileTransfer: Close: file transfer manager closed"}
+{"time":"2025-07-05T19:27:41.389381637+05:30","level":"INFO","msg":"stream: closing","id":"0tbhz37p"}
+{"time":"2025-07-05T19:27:41.38941293+05:30","level":"INFO","msg":"handler: closed","stream_id":"0tbhz37p"}
+{"time":"2025-07-05T19:27:41.38943118+05:30","level":"INFO","msg":"writer: Close: closed","stream_id":"0tbhz37p"}
+{"time":"2025-07-05T19:27:41.389482583+05:30","level":"INFO","msg":"sender: closed","stream_id":"0tbhz37p"}
+{"time":"2025-07-05T19:27:41.390526149+05:30","level":"INFO","msg":"stream: closed","id":"0tbhz37p"}

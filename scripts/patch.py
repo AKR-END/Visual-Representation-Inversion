@@ -243,7 +243,7 @@ def generate_image(
         for res in resolutions
     ]
 
-  optimizer = Adam(all_image_perturbations,lr=lr)#, weight_decay=1e-5)
+  optimizer = SGD(all_image_perturbations,lr=lr)#, weight_decay=1e-5)
 
   # Scheduler setup -- just constant works well!
   scheduler = LambdaLR(optimizer, lambda step: 1.0)
@@ -369,17 +369,18 @@ def generate_image(
     data = raw_to_real_image(data).detach().cpu().numpy().transpose([1,2,0])
     data = data - np.min(data)
     data = data / np.max(data)
+    res = data.shape[0]
     data = Image.fromarray((data*255).astype(np.uint8))
     data = data.resize((224, 224), resample=Image.NEAREST)
     data = np.array(data)
     if image_id is None:
       wandb.log({
-        "Resolution": i+1,
+        "Resolution": res,
         "Resolution_image": wandb.Image(data),
       })
     else:
       wandb.log({
-        f"Resolution_{image_id}": i+1,
+        f"Resolution_{image_id}": res,
         f"Resolution_image_{image_id}": wandb.Image(data),
       })
 
@@ -456,36 +457,38 @@ if __name__ == "__main__":
 
     loader = load_images(image_path, batch_size=1)  
 
-    it = iter(loader)
-    batch = next(it)
-    guiding_images_batch = batch
+    parameters = {
+        "Optimizer": "SGD",
+        "large_resolution": 224,
+        "resolutions": [1,3,14,56,224],
+        "epochs": 3500,
+        "jitter_scale": 0,
+        "noise_scale": 0.2,
+        "color_aug": False,
+        "alpha": 0.4,
+    }
 
     run = wandb.init(
         project="DAS",
-        name="Reduced Reolutions_2000",
-        config={
-            "large_resolution": 224,
-            "resolutions": [1,3,7,14,28,56,112,224],
-            "epochs": 2000,
-            "jitter_scale": 0,
-            "noise_scale": 0.2,
-            "color_aug": False,
-            "alpha": 0.3,
-        }
+        name="SR_3500_SGD",
+        config=parameters
     )
 
-    collected_images = generate_image(
-        models_and_tokenizers_to_use,
-        target_texts_and_values = [],
-        large_resolution = 224,
-        resolutions = [1,3,7,14,28,56,112,224],
-        steps = 2000,
-        jitter_scale = 0,
-        noise_scale = 0.2,
-        colour_aug = True,
-        guiding_images_tensor = guiding_images_batch,
-        image_id = None,
-        alpha = 0.3,
-    ) 
+    for i, batch in enumerate(loader):
+      guiding_images_batch = batch
 
-    
+      collected_images = generate_image(
+          models_and_tokenizers_to_use,
+          target_texts_and_values = [],
+          large_resolution = parameters["large_resolution"],
+          resolutions = parameters["resolutions"],
+          steps = parameters["epochs"],
+          jitter_scale = parameters["jitter_scale"],
+          noise_scale = parameters["noise_scale"],
+          colour_aug = parameters["color_aug"],
+          guiding_images_tensor = guiding_images_batch,
+          image_id = i,
+          alpha = parameters["alpha"],
+      ) 
+
+    run.finish()

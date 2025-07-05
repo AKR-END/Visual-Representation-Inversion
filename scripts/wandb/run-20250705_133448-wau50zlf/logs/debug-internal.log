@@ -1,0 +1,7 @@
+{"time":"2025-07-05T13:34:48.838714528+05:30","level":"INFO","msg":"stream: starting","core version":"0.20.1","symlink path":"/home2/akr/DAS/scripts/wandb/run-20250705_133448-wau50zlf/logs/debug-core.log"}
+{"time":"2025-07-05T13:34:49.400937746+05:30","level":"INFO","msg":"stream: created new stream","id":"wau50zlf"}
+{"time":"2025-07-05T13:34:49.401012203+05:30","level":"INFO","msg":"stream: started","id":"wau50zlf"}
+{"time":"2025-07-05T13:34:49.40110918+05:30","level":"INFO","msg":"handler: started","stream_id":"wau50zlf"}
+{"time":"2025-07-05T13:34:49.401088813+05:30","level":"INFO","msg":"writer: Do: started","stream_id":"wau50zlf"}
+{"time":"2025-07-05T13:34:49.40117768+05:30","level":"INFO","msg":"sender: started","stream_id":"wau50zlf"}
+{"time":"2025-07-05T13:34:49.768090342+05:30","level":"INFO","msg":"Starting system monitor"}

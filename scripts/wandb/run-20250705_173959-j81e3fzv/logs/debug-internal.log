@@ -1,0 +1,16 @@
+{"time":"2025-07-05T17:40:01.544480702+05:30","level":"INFO","msg":"stream: starting","core version":"0.20.1","symlink path":"/home2/akr/DAS/scripts/wandb/run-20250705_173959-j81e3fzv/logs/debug-core.log"}
+{"time":"2025-07-05T17:40:02.210134042+05:30","level":"INFO","msg":"stream: created new stream","id":"j81e3fzv"}
+{"time":"2025-07-05T17:40:02.210205128+05:30","level":"INFO","msg":"stream: started","id":"j81e3fzv"}
+{"time":"2025-07-05T17:40:02.210317125+05:30","level":"INFO","msg":"sender: started","stream_id":"j81e3fzv"}
+{"time":"2025-07-05T17:40:02.210379602+05:30","level":"INFO","msg":"handler: started","stream_id":"j81e3fzv"}
+{"time":"2025-07-05T17:40:02.210360385+05:30","level":"INFO","msg":"writer: Do: started","stream_id":"j81e3fzv"}
+{"time":"2025-07-05T17:40:02.62067343+05:30","level":"INFO","msg":"Starting system monitor"}
+{"time":"2025-07-05T17:49:12.991132498+05:30","level":"INFO","msg":"api: retrying error","error":"Post \"https://api.wandb.ai/files/akr_-iiit-hyderabad/DAS/j81e3fzv/file_stream\": dial tcp 35.186.228.49:443: connect: connection timed out"}
+{"time":"2025-07-05T17:51:19.107304995+05:30","level":"INFO","msg":"stream: closing","id":"j81e3fzv"}
+{"time":"2025-07-05T17:51:19.107364478+05:30","level":"INFO","msg":"Stopping system monitor"}
+{"time":"2025-07-05T17:51:19.107599922+05:30","level":"INFO","msg":"Stopped system monitor"}
+{"time":"2025-07-05T17:51:19.848957998+05:30","level":"INFO","msg":"fileTransfer: Close: file transfer manager closed"}
+{"time":"2025-07-05T17:51:20.20661936+05:30","level":"INFO","msg":"handler: closed","stream_id":"j81e3fzv"}
+{"time":"2025-07-05T17:51:20.206649887+05:30","level":"INFO","msg":"writer: Close: closed","stream_id":"j81e3fzv"}
+{"time":"2025-07-05T17:51:20.206669847+05:30","level":"INFO","msg":"sender: closed","stream_id":"j81e3fzv"}
+{"time":"2025-07-05T17:51:20.207778346+05:30","level":"INFO","msg":"stream: closed","id":"j81e3fzv"}
