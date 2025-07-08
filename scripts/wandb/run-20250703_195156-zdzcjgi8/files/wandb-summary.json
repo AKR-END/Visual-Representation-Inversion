@@ -1,1 +1,0 @@
-{"epoch":1000,"Intermediate_image":{"height":224,"_type":"image-file","sha256":"d821c55fc322b852bee039a6d1fa37d174270c77461fcdef66d611ffb9e577e2","size":50509,"path":"media/images/Intermediate_image_100_d821c55fc322b852bee0.png","format":"png","width":224},"_timestamp":1.7515526045920663e+09,"_runtime":87.709162232,"_step":100,"_wandb":{"runtime":88},"loss":-0.9616837501525879}
