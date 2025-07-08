@@ -400,39 +400,33 @@ def generate_image(
     })
   return collected_images
 
-def warp_image(I: torch.Tensor, flow: torch.Tensor) -> torch.Tensor:
-    """
-    Warp an image according to a flow field using cv2.remap.
+def warp_image(I_pil: Image.Image, flow: torch.Tensor, device='cuda') -> torch.Tensor:
+    to_tensor = transforms.ToTensor()
+    I = to_tensor(I_pil).unsqueeze(0).to(device)  # [1, 3, H, W]
+    flow = flow.unsqueeze(0).to(device)           # [1, 2, H, W]
 
-    Args:
-        I:    torch.Tensor, shape (3, H, W), dtype float32 [0,1] or uint8 [0,255]
-        flow: torch.Tensor, shape (2, H, W), float32 (dx, dy)
-    Returns:
-        I_warped: torch.Tensor, same shape & dtype as I
-    """
-    I = np.array(I)
-    device = flow.device
-    dtype = flow.dtype
-    H, W = flow.shape[1], flow.shape[2]
+    N, C, H, W = I.shape
 
-    flow_np = flow.cpu().detach().numpy()  # (2, H, W)
-    # flow_np: (2, H, W) -> (H, W, 2)
-    flow_np = np.transpose(flow_np, (1, 2, 0))
-    # build meshgrid of pixel coords
-    xx, yy = np.meshgrid(np.arange(W), np.arange(H))
-    map_x = (xx + flow_np[..., 0]).astype(np.float32)
-    map_y = (yy + flow_np[..., 1]).astype(np.float32)
+    # Create mesh grid
+    yy, xx = torch.meshgrid(
+        torch.arange(H, device=I.device, dtype=I.dtype),
+        torch.arange(W, device=I.device, dtype=I.dtype),
+        indexing='ij'
+    )
+    grid = torch.stack((xx, yy), dim=-1).unsqueeze(0)  # (1, H, W, 2)
 
-    # remap
-    I_warped_np = cv2.remap(
-        I, map_x, map_y,
-        interpolation=cv2.INTER_LINEAR,
-        borderMode=cv2.BORDER_REFLECT
-    )  # (H, W, 3)
+    # Add flow to base grid
+    flow = flow.permute(0, 2, 3, 1)  # (N, H, W, 2)
+    grid = grid + flow  # (N, H, W, 2)
 
-    # Convert back to torch, [3, H, W]
-    I_warped = torch.from_numpy(I_warped_np).permute(2,0,1).to(device=device, dtype=dtype)
-    I_warped = I_warped.unsqueeze(0)
+    # Normalize grid to [-1, 1]
+    grid_x = 2.0 * grid[..., 0] / max(W - 1, 1) - 1.0
+    grid_y = 2.0 * grid[..., 1] / max(H - 1, 1) - 1.0
+    grid_norm = torch.stack((grid_x, grid_y), dim=-1)  # (N, H, W, 2)
+
+    # Sample using grid_sample
+    I_warped = F.grid_sample(I, grid_norm, mode='bilinear', padding_mode='border', align_corners=True)
+
     return I_warped
 
 def generate_image_using_optical_flow(
