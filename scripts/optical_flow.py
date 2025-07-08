@@ -367,6 +367,7 @@ def generate_image(
   perturbation_images = []
   for i, p in enumerate(all_image_perturbations):
     data = all_image_perturbations[i][0]
+    res = data.shape[1]
     data = raw_to_real_image(data).detach().cpu().numpy().transpose([1,2,0])
     data = data - np.min(data)
     data = data / np.max(data)
@@ -377,12 +378,12 @@ def generate_image(
     data = np.array(data)
     if image_id is None:
       wandb.log({
-        "Resolution": i+1,
+        "Resolution": res,
         "Resolution_image": wandb.Image(data),
       })
     else:
       wandb.log({
-        f"Resolution_{image_id}": i+1,
+        f"Resolution_{image_id}": res,
         f"Resolution_image_{image_id}": wandb.Image(data),
       })
 
@@ -656,6 +657,7 @@ def generate_image_using_optical_flow(
         data = data.squeeze(0)
     else:   
         data = all_image_perturbations[i][0]
+    res = data.shape[1]
     data = raw_to_real_image(data).detach().cpu().numpy().transpose([1,2,0])
     data = data - np.min(data)
     data = data / np.max(data)
@@ -664,12 +666,12 @@ def generate_image_using_optical_flow(
     data = np.array(data)
     if image_id is None:
       wandb.log({
-        "Resolution": i+1,
+        "Resolution": res,
         "Resolution_image": wandb.Image(data),
       })
     else:
       wandb.log({
-        f"Resolution_{image_id}": i+1,
+        f"Resolution_{image_id}": res,
         f"Resolution_image_{image_id}": wandb.Image(data),
       })
 
@@ -725,6 +727,63 @@ def load_images(image_paths, batch_size=32):
                           num_workers=4)
     return dataloader
 
+def main(config=None):
+  with wandb.init(config=config):
+    config = wandb.config
+
+    image_path = [
+      "../real_images/girl.png",
+      "../real_images/bike.jpg",
+      "../real_images/bus.jpg",
+    ]
+    video_frames = [
+      "../video_frames/thumb_0002.png",
+      "../video_frames/thumb_0003.png",
+    ]
+
+    loader = load_images(video_frames, batch_size=1)  
+
+    it = iter(loader)
+    batch = next(it)
+    guiding_images_batch = batch
+
+    prev_resolutions = []
+    collected_images = generate_image(
+      models_and_tokenizers_to_use,
+      target_texts_and_values = [],
+      large_resolution = config.large_resolution,
+      resolutions = config.resolutions,
+      steps = config.steps,
+      lr = config.lr,
+      jitter_scale = config.jitter_scale,
+      noise_scale = config.noise_scale,
+      colour_aug = config.colour_aug,
+      guiding_images_tensor = guiding_images_batch,
+      image_id = "frame1",
+      alpha = config.alpha,
+      prev_resolutions = prev_resolutions,
+    ) 
+
+    batch = next(it)
+    guiding_images_batch = batch
+
+    collected_images = generate_image_using_optical_flow(
+      models_and_tokenizers_to_use,
+      target_texts_and_values = [],
+      starting_flow_image = prev_resolutions[config.flow_index],
+      flow_index = config.flow_index,
+      large_resolution = config.large_resolution,
+      resolutions = config.resolutions,
+      steps = config.steps,
+      lr = config.lr,
+      jitter_scale = config.jitter_scale,
+      noise_scale = config.noise_scale,
+      colour_aug = config.colour_aug,
+      guiding_images_tensor = guiding_images_batch,
+      image_id = "frame2",
+      alpha = config.alpha,
+    )
+
 if __name__ == "__main__":
     wandb.login()
 
@@ -735,76 +794,25 @@ if __name__ == "__main__":
     models_and_tokenizers_to_use = [x for i,x in enumerate(models_and_tokenizers) if i in chosen_model_ids]
     normalize_fns_list = [lambda x: normalize_for_clip(x,mean,std) for (_,_,_,mean,std) in models_and_tokenizers_to_use]
 
-    image_path = [
-        "../real_images/girl.png",
-        "../real_images/bike.jpg",
-        "../real_images/bus.jpg",
-    ]
-    video_frames = [
-        "../video_frames/thumb_0002.png",
-        "../video_frames/thumb_0003.png",
-    ]
-
-    loader = load_images(video_frames, batch_size=1)  
-
-    it = iter(loader)
-    batch = next(it)
-    guiding_images_batch = batch
-
-    parameters = {
-        
-    }
-    run = wandb.init(
-        project="DAS_with_optical_flow",
-        name="Test-work",
-        config={
-            "large_resolution": 224,
-            "resolutions": [1,3,7,14,28,56,112,224],
-            "flow_index": 6,
-            "epochs": 100,
-            "jitter_scale": 0,
-            "noise_scale": 0.2,
-            "color_aug": False,
-            "alpha": 0.4,
-            "lr": 2e-1,
+    sweep_config = {
+        "method": "bayes",
+        "metric": {
+          "name": "loss_frame2",
+          "goal": "minimize",
+        },
+        "parameters": {
+          "optimizer": {"values": ["SGD"]},
+          "lr": {"values": [1e-1,1e-2,1e-3,1e-4]},
+          "large_resolution": {"values": [224]},
+          "resolutions": {"values": [[1,3,7,14,28,56,112,224]]},
+          "flow_index": {"values": [4,5,6,7]},
+          "steps": {"values": [100,200,1000,2000,3000]},
+          "jitter_scale": {"values": [0]},
+          "noise_scale": {"values": [0.2]},
+          "colour_aug": {"values": [False]},  
+          "alpha": {"values": [0.4]},
         }
-    )
+    }
 
-    prev_resolutions = []
-    collected_images = generate_image(
-        models_and_tokenizers_to_use,
-        target_texts_and_values = [],
-        large_resolution = 224,
-        resolutions = [1,3,7,14,28,56,112,224],
-        steps = 100,
-        jitter_scale = 0,
-        noise_scale = 0.2,
-        colour_aug = True,
-        guiding_images_tensor = guiding_images_batch,
-        image_id = "frame1",
-        alpha = 0.4,
-        prev_resolutions = prev_resolutions,
-    ) 
-
-    batch = next(it)
-    guiding_images_batch = batch
-
-    flow_index = 6
-
-    collected_images = generate_image_using_optical_flow(
-        models_and_tokenizers_to_use,
-        target_texts_and_values = [],
-        starting_flow_image = prev_resolutions[flow_index],
-        flow_index = flow_index,
-        large_resolution = 224,
-        resolutions = [1,3,7,14,28,56,112,224],
-        steps = 100,
-        jitter_scale = 0,
-        noise_scale = 0.2,
-        colour_aug = True,
-        guiding_images_tensor = guiding_images_batch,
-        image_id = "frame2",
-        alpha = 0.4,
-    )
-
-    
+    sweep_id = wandb.sweep(sweep_config, project="Optical_flow_sweep_lr")
+    wandb.agent(sweep_id, main)

@@ -436,6 +436,39 @@ def load_images(image_paths, batch_size=32):
                           num_workers=4)
     return dataloader
 
+def main(config=None):
+  with wandb.init(config=config):
+    config = wandb.config
+    image_path = [
+        "../real_images/girl.png",
+        # "../real_images/bike.jpg",
+        # "../real_images/bus.jpg",
+    ]
+    video_frames = [
+        "../video_frames/thumb_0002.png",
+        "../video_frames/thumb_0003.png",
+    ]
+
+    loader = load_images(image_path, batch_size=1)  
+    
+    for i, batch in enumerate(loader):
+      guiding_images_batch = batch
+
+      collected_images = generate_image(
+          models_and_tokenizers_to_use,
+          target_texts_and_values = [],
+          lr = config.lr,
+          large_resolution = 224,
+          resolutions = config.resolutions,
+          steps = config.steps,
+          jitter_scale = config.jitter_scale,
+          noise_scale = config.noise_scale,
+          colour_aug = config.color_aug,
+          guiding_images_tensor = guiding_images_batch,
+          image_id = None,
+          alpha = config.alpha,
+      ) 
+
 if __name__ == "__main__":
     wandb.login()
     models_to_load = [("OpenAI-ViT-B/32",None)]
@@ -445,50 +478,23 @@ if __name__ == "__main__":
     models_and_tokenizers_to_use = [x for i,x in enumerate(models_and_tokenizers) if i in chosen_model_ids]
     normalize_fns_list = [lambda x: normalize_for_clip(x,mean,std) for (_,_,_,mean,std) in models_and_tokenizers_to_use]
 
-    image_path = [
-        "../real_images/girl.png",
-        "../real_images/bike.jpg",
-        "../real_images/bus.jpg",
-    ]
-    video_frames = [
-        "../video_frames/thumb_0002.png",
-        "../video_frames/thumb_0003.png",
-    ]
-
-    loader = load_images(image_path, batch_size=1)  
-
-    parameters = {
-        "Optimizer": "SGD",
-        "large_resolution": 224,
-        "resolutions": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224],
-        "epochs": 100,
-        "jitter_scale": 0,
-        "noise_scale": 0.2,
-        "color_aug": False,
-        "alpha": 0.4,
+    sweep_config = {
+        "method": "grid",
+        "metric": {
+          "name": "loss",
+          "goal": "minimize",
+        },
+        "parameters": {
+          "optimizer": {"values": ["SGD"]},
+          "lr": {"values": [1e-1,1e-2,1e-3,1e-4]},
+          "resolutions": {"values": [[1,3,7,14,28,56,112,224]]},
+          "steps": {"values": [100,200,1000,2000,3000]},
+          "jitter_scale": {"values": [0]},
+          "noise_scale": {"values": [0.2]},
+          "colour_aug": {"values": [False]},  
+          "alpha": {"values": [0.4]},
+        }
     }
 
-    run = wandb.init(
-        project="DAS",
-        name="V_100_SGD",
-        config=parameters
-    )
-
-    for i, batch in enumerate(loader):
-      guiding_images_batch = batch
-
-      collected_images = generate_image(
-          models_and_tokenizers_to_use,
-          target_texts_and_values = [],
-          large_resolution = parameters["large_resolution"],
-          resolutions = parameters["resolutions"],
-          steps = parameters["epochs"],
-          jitter_scale = parameters["jitter_scale"],
-          noise_scale = parameters["noise_scale"],
-          colour_aug = parameters["color_aug"],
-          guiding_images_tensor = guiding_images_batch,
-          image_id = i,
-          alpha = parameters["alpha"],
-      ) 
-
-    run.finish()
+    sweep_id = wandb.sweep(sweep_config, project="Reduced_set_sweep_lr")
+    wandb.agent(sweep_id, main)
