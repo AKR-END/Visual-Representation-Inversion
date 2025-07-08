@@ -244,7 +244,7 @@ def generate_image(
         for res in resolutions
     ]
 
-  optimizer = Adam(all_image_perturbations,lr=lr)#, weight_decay=1e-5)
+  optimizer = SGD(all_image_perturbations,lr=lr)#, weight_decay=1e-5)
 
   # Scheduler setup -- just constant works well!
   scheduler = LambdaLR(optimizer, lambda step: 1.0)
@@ -371,10 +371,10 @@ def generate_image(
     data = data - np.min(data)
     data = data / np.max(data)
     data = Image.fromarray((data*255).astype(np.uint8))
-    data = data.resize((224, 224), resample=Image.NEAREST)
-    data = np.array(data)
     if prev_resolutions is not None:
         prev_resolutions.append(data)
+    data = data.resize((224, 224), resample=Image.NEAREST)
+    data = np.array(data)
     if image_id is None:
       wandb.log({
         "Resolution": i+1,
@@ -410,17 +410,14 @@ def warp_image(I: torch.Tensor, flow: torch.Tensor) -> torch.Tensor:
     Returns:
         I_warped: torch.Tensor, same shape & dtype as I
     """
-    
-    device = I.device
-    dtype = I.dtype
-    H, W = I.shape[1], I.shape[2]
+    I = np.array(I)
+    device = flow.device
+    dtype = flow.dtype
+    H, W = flow.shape[1], flow.shape[2]
 
-    # Convert to numpy for cv2.remap
-    I_np = I.permute(1, 2, 0).cpu().numpy()  # (H, W, 3)
-    flow_np = flow.cpu().numpy()  # (2, H, W)
+    flow_np = flow.cpu().detach().numpy()  # (2, H, W)
     # flow_np: (2, H, W) -> (H, W, 2)
     flow_np = np.transpose(flow_np, (1, 2, 0))
-
     # build meshgrid of pixel coords
     xx, yy = np.meshgrid(np.arange(W), np.arange(H))
     map_x = (xx + flow_np[..., 0]).astype(np.float32)
@@ -428,13 +425,14 @@ def warp_image(I: torch.Tensor, flow: torch.Tensor) -> torch.Tensor:
 
     # remap
     I_warped_np = cv2.remap(
-        I_np, map_x, map_y,
+        I, map_x, map_y,
         interpolation=cv2.INTER_LINEAR,
         borderMode=cv2.BORDER_REFLECT
     )  # (H, W, 3)
 
     # Convert back to torch, [3, H, W]
-    I_warped = torch.from_numpy(I_warped_np).permute(2, 0, 1).to(device=device, dtype=dtype)
+    I_warped = torch.from_numpy(I_warped_np).permute(2,0,1).to(device=device, dtype=dtype)
+    I_warped = I_warped.unsqueeze(0)
     return I_warped
 
 def generate_image_using_optical_flow(
@@ -522,12 +520,14 @@ def generate_image_using_optical_flow(
   if starting_flow_image is not None:
     all_image_perturbations.append(
       torch.tensor(
-          0.0 * (np.random.rand(*(multiple_generations_at_once, 2, flow_res, flow_res)) * 2 - 1),
+          0.0 * (np.random.rand(*(2, flow_res, flow_res)) * 2 - 1),
           dtype=torch.float32,
           device="cuda",
           requires_grad=True
         )
     )
+
+  resolutions.append(flow_res)
 
   optimizer = SGD(all_image_perturbations,lr=lr)#, weight_decay=1e-5)
 
@@ -547,7 +547,8 @@ def generate_image_using_optical_flow(
     total_perturbation = 0.0
     for i,p in enumerate(all_image_perturbations):
         if i == len(all_image_perturbations) - 1:
-            upscaled_perturbation_now = F.interpolate(warp_image(starting_flow_image,p), size=(large_resolution, large_resolution), mode='bicubic' if resolutions[i] > 1 else 'nearest')
+            image = warp_image(starting_flow_image,p)
+            upscaled_perturbation_now = F.interpolate(image, size=(large_resolution, large_resolution), mode='bicubic' if resolutions[i] > 1 else 'nearest')
         else:
             upscaled_perturbation_now = F.interpolate(p, size=(large_resolution, large_resolution), mode='bicubic' if resolutions[i] > 1 else 'nearest')
     
@@ -656,7 +657,9 @@ def generate_image_using_optical_flow(
   perturbation_images = []
   for i, p in enumerate(all_image_perturbations):
     if i == len(all_image_perturbations) - 1:
-        data = warp_image(starting_flow_image,all_image_perturbations[i][0])
+        data = warp_image(starting_flow_image,all_image_perturbations[i])
+        print(data.shape)
+        data = data.squeeze(0)
     else:   
         data = all_image_perturbations[i][0]
     data = raw_to_real_image(data).detach().cpu().numpy().transpose([1,2,0])
@@ -730,6 +733,7 @@ def load_images(image_paths, batch_size=32):
 
 if __name__ == "__main__":
     wandb.login()
+
     models_to_load = [("OpenAI-ViT-B/32",None)]
     models_and_tokenizers = load_models_and_tokenizers(models_to_load)
 
@@ -747,23 +751,28 @@ if __name__ == "__main__":
         "../video_frames/thumb_0003.png",
     ]
 
-    loader = load_images(image_path, batch_size=1)  
+    loader = load_images(video_frames, batch_size=1)  
 
     it = iter(loader)
     batch = next(it)
     guiding_images_batch = batch
 
+    parameters = {
+        
+    }
     run = wandb.init(
-        project="DAS",
-        name="Reduced Reolutions_2000",
+        project="DAS_with_optical_flow",
+        name="Test-work",
         config={
             "large_resolution": 224,
             "resolutions": [1,3,7,14,28,56,112,224],
-            "epochs": 2000,
+            "flow_index": 6,
+            "epochs": 100,
             "jitter_scale": 0,
             "noise_scale": 0.2,
             "color_aug": False,
             "alpha": 0.4,
+            "lr": 2e-1,
         }
     )
 
@@ -773,7 +782,7 @@ if __name__ == "__main__":
         target_texts_and_values = [],
         large_resolution = 224,
         resolutions = [1,3,7,14,28,56,112,224],
-        steps = 2000,
+        steps = 100,
         jitter_scale = 0,
         noise_scale = 0.2,
         colour_aug = True,
@@ -782,6 +791,9 @@ if __name__ == "__main__":
         alpha = 0.4,
         prev_resolutions = prev_resolutions,
     ) 
+
+    batch = next(it)
+    guiding_images_batch = batch
 
     flow_index = 6
 
@@ -792,7 +804,7 @@ if __name__ == "__main__":
         flow_index = flow_index,
         large_resolution = 224,
         resolutions = [1,3,7,14,28,56,112,224],
-        steps = 2000,
+        steps = 100,
         jitter_scale = 0,
         noise_scale = 0.2,
         colour_aug = True,

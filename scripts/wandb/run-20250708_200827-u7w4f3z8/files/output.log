@@ -1,0 +1,31 @@
+resolutions=[1, 3, 7, 14, 28, 56, 112, 224]
+100%|████████████████████████████████████████████████████████████████████████████████████████| 100/100 [00:22<00:00,  4.38it/s]
+step=0 [-0.6361620426177979] ell_infty=0.0/255
+step=10 [-0.6514331102371216] ell_infty=17.7/255
+step=20 [-0.659294068813324] ell_infty=20.6/255
+step=30 [-0.6807268857955933] ell_infty=23.0/255
+step=40 [-0.704333484172821] ell_infty=33.5/255
+step=50 [-0.7245348691940308] ell_infty=40.6/255
+step=60 [-0.7307274341583252] ell_infty=45.0/255
+step=70 [-0.7376253604888916] ell_infty=48.0/255
+step=80 [-0.741798996925354] ell_infty=49.6/255
+step=90 [-0.761415958404541] ell_infty=50.5/255
+resolutions=[1, 3, 7, 14, 28, 56, 224]
+  0%|                                                                                                  | 0/100 [00:00<?, ?it/s]
+Traceback (most recent call last):
+  File "/home2/akr/DAS/scripts/optical_flow.py", line 794, in <module>
+    collected_images = generate_image_using_optical_flow(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home2/akr/DAS/scripts/optical_flow.py", line 550, in generate_image_using_optical_flow
+    upscaled_perturbation_now = F.interpolate(warp_image(starting_flow_image,p), size=(large_resolution, large_resolution), mode='bicubic' if resolutions[i] > 1 else 'nearest')
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home2/akr/DAS/scripts/optical_flow.py", line 422, in warp_image
+    flow_np = np.transpose(flow_np, (1, 2, 0))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home2/akr/miniconda3/envs/DASpatch/lib/python3.12/site-packages/numpy/_core/fromnumeric.py", line 669, in transpose
+    return _wrapfunc(a, 'transpose', axes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home2/akr/miniconda3/envs/DASpatch/lib/python3.12/site-packages/numpy/_core/fromnumeric.py", line 57, in _wrapfunc
+    return bound(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^
+ValueError: axes don't match array

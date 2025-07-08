@@ -1,0 +1,27 @@
+resolutions=[1, 3, 7, 14, 28, 56, 112, 224]
+100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 100/100 [00:23<00:00,  4.23it/s]
+step=0 [-0.636146068572998] ell_infty=0.0/255
+step=10 [-0.6498717069625854] ell_infty=17.7/255
+step=20 [-0.6596089005470276] ell_infty=21.2/255
+step=30 [-0.669468343257904] ell_infty=21.4/255
+step=40 [-0.6914972066879272] ell_infty=31.8/255
+step=50 [-0.7155659198760986] ell_infty=41.6/255
+step=60 [-0.7157827615737915] ell_infty=46.0/255
+step=70 [-0.7321083545684814] ell_infty=48.2/255
+step=80 [-0.7400436401367188] ell_infty=50.1/255
+step=90 [-0.7625570893287659] ell_infty=53.0/255
+resolutions=[1, 3, 7, 14, 28, 56, 224]
+  0%|                                                                                                                                    | 0/100 [00:00<?, ?it/s]
+torch.Size([2, 112, 112])
+(112, 112, 3)
+(112, 3, 112)
+(112, 112, 2)
+torch.Size([112, 112, 112])
+Traceback (most recent call last):
+  File "/home2/akr/DAS/scripts/optical_flow.py", line 800, in <module>
+  File "/home2/akr/DAS/scripts/optical_flow.py", line 556, in generate_image_using_optical_flow
+    upscaled_perturbation_now = F.interpolate(warp_image(starting_flow_image,p), size=(large_resolution, large_resolution), mode='bicubic' if resolutions[i] > 1 else 'nearest')
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home2/akr/miniconda3/envs/DASpatch/lib/python3.12/site-packages/torch/nn/functional.py", line 4566, in interpolate
+    raise ValueError(
+ValueError: Input and output must have the same number of spatial dimensions, but got input with spatial dimensions of [112] and output size of (224, 224). Please provide input tensor in (N, C, d1, d2, ...,dK) format and output size in (o1, o2, ...,oK) format.

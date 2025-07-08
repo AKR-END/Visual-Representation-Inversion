@@ -1,0 +1,15 @@
+{"time":"2025-07-08T20:17:01.622883119+05:30","level":"INFO","msg":"stream: starting","core version":"0.20.1","symlink path":"/home2/akr/DAS/scripts/wandb/run-20250708_201701-k2z7xkyq/logs/debug-core.log"}
+{"time":"2025-07-08T20:17:02.079559821+05:30","level":"INFO","msg":"stream: created new stream","id":"k2z7xkyq"}
+{"time":"2025-07-08T20:17:02.07964089+05:30","level":"INFO","msg":"stream: started","id":"k2z7xkyq"}
+{"time":"2025-07-08T20:17:02.079698493+05:30","level":"INFO","msg":"writer: Do: started","stream_id":"k2z7xkyq"}
+{"time":"2025-07-08T20:17:02.079729518+05:30","level":"INFO","msg":"handler: started","stream_id":"k2z7xkyq"}
+{"time":"2025-07-08T20:17:02.079743991+05:30","level":"INFO","msg":"sender: started","stream_id":"k2z7xkyq"}
+{"time":"2025-07-08T20:17:02.479895756+05:30","level":"INFO","msg":"Starting system monitor"}
+{"time":"2025-07-08T20:17:27.11798324+05:30","level":"INFO","msg":"stream: closing","id":"k2z7xkyq"}
+{"time":"2025-07-08T20:17:27.118040588+05:30","level":"INFO","msg":"Stopping system monitor"}
+{"time":"2025-07-08T20:17:27.118310828+05:30","level":"INFO","msg":"Stopped system monitor"}
+{"time":"2025-07-08T20:17:28.80585006+05:30","level":"INFO","msg":"fileTransfer: Close: file transfer manager closed"}
+{"time":"2025-07-08T20:17:29.539100517+05:30","level":"INFO","msg":"handler: closed","stream_id":"k2z7xkyq"}
+{"time":"2025-07-08T20:17:29.539173607+05:30","level":"INFO","msg":"sender: closed","stream_id":"k2z7xkyq"}
+{"time":"2025-07-08T20:17:29.539168237+05:30","level":"INFO","msg":"writer: Close: closed","stream_id":"k2z7xkyq"}
+{"time":"2025-07-08T20:17:29.540505797+05:30","level":"INFO","msg":"stream: closed","id":"k2z7xkyq"}

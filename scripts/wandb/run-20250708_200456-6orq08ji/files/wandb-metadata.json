@@ -1,0 +1,46 @@
+{
+  "os": "Linux-5.15.0-139-generic-x86_64-with-glibc2.35",
+  "python": "CPython 3.12.9",
+  "startedAt": "2025-07-08T14:34:56.766063Z",
+  "program": "/home2/akr/DAS/scripts/optical_flow.py",
+  "codePath": "scripts/optical_flow.py",
+  "git": {
+    "remote": "https://github.com/AKR-END/DAS.git",
+    "commit": "674f27e6c934d73ae46ab6caae3852be5364eeca"
+  },
+  "email": "ananth.rajesh@students.iiit.ac.in",
+  "root": "/home2/akr/DAS/scripts",
+  "host": "gnode081",
+  "executable": "/home2/akr/miniconda3/envs/DASpatch/bin/python",
+  "codePathLocal": "optical_flow.py",
+  "cpu_count": 20,
+  "cpu_count_logical": 40,
+  "gpu": "NVIDIA GeForce RTX 2080 Ti",
+  "gpu_count": 1,
+  "disk": {
+    "/": {
+      "total": "234039422976",
+      "used": "83477630976"
+    }
+  },
+  "memory": {
+    "total": "135025664000"
+  },
+  "cpu": {
+    "count": 20,
+    "countLogical": 40
+  },
+  "gpu_nvidia": [
+    {
+      "name": "NVIDIA GeForce RTX 2080 Ti",
+      "memoryTotal": "11811160064",
+      "cudaCores": 4352,
+      "architecture": "Turing",
+      "uuid": "GPU-7782d38e-3519-050e-8c83-008a6783d524"
+    }
+  ],
+  "slurm": {
+    "job_id": "2456915"
+  },
+  "cudaVersion": "12.8"
+}
