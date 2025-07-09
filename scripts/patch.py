@@ -491,7 +491,7 @@ if __name__ == "__main__":
           "steps": {"values": [100,200,1000,2000,3000]},
           "jitter_scale": {"values": [0]},
           "noise_scale": {"values": [0.2]},
-          "colour_aug": {"values": [False]},  
+          "color_aug": {"values": [False]},  
           "alpha": {"values": [0.4]},
         }
     }
