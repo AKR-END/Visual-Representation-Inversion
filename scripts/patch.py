@@ -17,6 +17,24 @@ import torch
 import wandb
 import cv2
 
+def seed_everything(seed=0, harsh=False):
+    """
+    Seeds all important random functions
+    Args:
+        seed (int, optional): seed value. Defaults to 0.
+        harsh (bool, optional): torch backend deterministic. Defaults to False.
+    """
+    # random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+    np.random.seed(seed)
+    torch.backends.cudnn.benchmark = True
+
+    if harsh:
+        torch.backends.cudnn.enabled = False
+        torch.backends.cudnn.benchmark = False
+        torch.backends.cudnn.deterministic = True
+
 def load_models_and_tokenizers(models_to_load):
     models_and_tokenizers = []
     for model_str, data_str in models_to_load:
@@ -165,6 +183,27 @@ def make_image_augmentations(
 
   return torch.clip((torch.concatenate(images_collected,axis=0)),0,1) if clip else (torch.concatenate(images_collected,axis=0))
 
+def log_resolution_images(all_image_perturbations, image_id=None,step=None):
+  for i, p in enumerate(all_image_perturbations):
+    data = all_image_perturbations[i][0]
+    data = raw_to_real_image(data).detach().cpu().numpy().transpose([1,2,0])
+    data = data - np.min(data)
+    data = data / np.max(data)
+    res = data.shape[0]
+    data = Image.fromarray((data*255).astype(np.uint8))
+    data = data.resize((224, 224), resample=Image.NEAREST)
+    data = np.array(data)
+    if image_id is None:
+      wandb.log({
+        f"Resolution_{step}": res,
+        f"Resolution_image_{step}": wandb.Image(data),
+      })
+    else:
+      wandb.log({
+        f"Resolution_{image_id}_{step}": res,
+        f"Resolution_image_{image_id}_{step}": wandb.Image(data),
+      })
+  
 def generate_image(
   models_and_tokenizers_to_use,
   target_texts_and_values,
@@ -182,13 +221,14 @@ def generate_image(
   greyscale_only = False,
   gradient_sign_only = False, # to get only the gradient signs, needs 1e4 smaller LR or so
   attack_size_factor = None, #40/255 # for limiting the attack size
-  step_to_show = 10, # how often to show the image during generation
+  step_to_show = 100, # how often to show the image during generation
   multiple_generations_at_once = 1,
   guiding_images_tensor = None,
   separate_image_weights = None,
   inpainting_mask = None,
   image_id = None,
   alpha = 0.3,
+  checkpoints = [100,300,1000,3000],
   ):
 
   global all_image_perturbations
@@ -348,42 +388,27 @@ def generate_image(
     ell_infty = np.max(np.abs(collected_images[-1][0]-collected_images[0][0]))*255
 
     if step % step_to_show == 0:
+      if step in checkpoints:
+        log_resolution_images(all_image_perturbations,image_id=image_id,step=step)
+        wandb.log({
+          f"Step": step,
+          f"image_{image_id}_{step}": wandb.Image(collected_images[-1][0].transpose([1,2,0])),
+        })
       if image_id is None:
         wandb.log({
           f"loss": loss,
           f"epoch": step,
-          f"Intermediate_image": wandb.Image(collected_images[-1][0].transpose([1,2,0]))
         })
       else:
          wandb.log({
           f"loss_{image_id}": loss,
           f"epoch_{image_id}": step,
-          f"Intermediate_image_{image_id}": wandb.Image(collected_images[-1][0].transpose([1,2,0]))
         })
 
       print(f"step={step} {losses} ell_infty={int(ell_infty*10)/10}/255")
 
-  perturbation_images = []
-  for i, p in enumerate(all_image_perturbations):
-    data = all_image_perturbations[i][0]
-    data = raw_to_real_image(data).detach().cpu().numpy().transpose([1,2,0])
-    data = data - np.min(data)
-    data = data / np.max(data)
-    res = data.shape[0]
-    data = Image.fromarray((data*255).astype(np.uint8))
-    data = data.resize((224, 224), resample=Image.NEAREST)
-    data = np.array(data)
-    if image_id is None:
-      wandb.log({
-        "Resolution": res,
-        "Resolution_image": wandb.Image(data),
-      })
-    else:
-      wandb.log({
-        f"Resolution_{image_id}": res,
-        f"Resolution_image_{image_id}": wandb.Image(data),
-      })
-
+  log_resolution_images(all_image_perturbations,image_id=image_id,step=step)
+  
   if image_id is None:
     wandb.log({
       f"Final_image": wandb.Image(collected_images[-1][0].transpose([1,2,0])),
@@ -467,10 +492,13 @@ def main(config=None):
           guiding_images_tensor = guiding_images_batch,
           image_id = None,
           alpha = config.alpha,
+          step_to_show = 100,
+          checkpoints = [100,300,1000,3000],
       ) 
 
 if __name__ == "__main__":
     wandb.login()
+    seed_everything(42)
     models_to_load = [("OpenAI-ViT-B/32",None)]
     models_and_tokenizers = load_models_and_tokenizers(models_to_load)
 
@@ -486,9 +514,9 @@ if __name__ == "__main__":
         },
         "parameters": {
           "optimizer": {"values": ["SGD"]},
-          "lr": {"values": [1e-1,1e-2,1e-3,1e-4]},
+          "lr": {"values": [1,5e-1,3e-1,2e-1]},
           "resolutions": {"values": [[1,3,7,14,28,56,112,224]]},
-          "steps": {"values": [100,200,1000,2000,3000]},
+          "steps": {"values": [3000]},
           "jitter_scale": {"values": [0]},
           "noise_scale": {"values": [0.2]},
           "color_aug": {"values": [False]},  
