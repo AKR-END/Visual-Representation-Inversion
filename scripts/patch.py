@@ -391,8 +391,8 @@ def generate_image(
       if step in checkpoints:
         log_resolution_images(all_image_perturbations,image_id=image_id,step=step)
         wandb.log({
-          f"Step": step,
-          f"image_{image_id}_{step}": wandb.Image(collected_images[-1][0].transpose([1,2,0])),
+          f"epoch": step,
+          f"image_{image_id}": wandb.Image(collected_images[-1][0].transpose([1,2,0])),
         })
       if image_id is None:
         wandb.log({
@@ -474,7 +474,7 @@ def main(config=None):
         "../video_frames/thumb_0003.png",
     ]
 
-    loader = load_images(image_path, batch_size=1)  
+    loader = load_images(video_frames, batch_size=1)  
     
     for i, batch in enumerate(loader):
       guiding_images_batch = batch
@@ -524,5 +524,5 @@ if __name__ == "__main__":
         }
     }
 
-    sweep_id = wandb.sweep(sweep_config, project="Reduced_set_sweep_lr")
+    sweep_id = wandb.sweep(sweep_config, project="Optical_flow_test")
     wandb.agent(sweep_id, main)

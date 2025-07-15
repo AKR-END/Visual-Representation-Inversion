@@ -1,5 +1,4 @@
 import clip
-import os
 from PIL import Image
 import open_clip
 import tqdm
@@ -15,7 +14,24 @@ from torch.utils.data import Dataset, DataLoader
 from transformers import CLIPProcessor, CLIPModel
 import torch
 import wandb
-import cv2
+
+def seed_everything(seed=0, harsh=False):
+    """
+    Seeds all important random functions
+    Args:
+        seed (int, optional): seed value. Defaults to 0.
+        harsh (bool, optional): torch backend deterministic. Defaults to False.
+    """
+    # random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+    np.random.seed(seed)
+    torch.backends.cudnn.benchmark = True
+
+    if harsh:
+      torch.backends.cudnn.enabled = False
+      torch.backends.cudnn.benchmark = False
+      torch.backends.cudnn.deterministic = True
 
 def load_models_and_tokenizers(models_to_load):
     models_and_tokenizers = []
@@ -165,6 +181,27 @@ def make_image_augmentations(
 
   return torch.clip((torch.concatenate(images_collected,axis=0)),0,1) if clip else (torch.concatenate(images_collected,axis=0))
 
+def log_resolution_images(all_image_perturbations, image_id=None,step=None):
+  for i, p in enumerate(all_image_perturbations):
+    data = all_image_perturbations[i][0]
+    data = raw_to_real_image(data).detach().cpu().numpy().transpose([1,2,0])
+    data = data - np.min(data)
+    data = data / np.max(data)
+    res = data.shape[0]
+    data = Image.fromarray((data*255).astype(np.uint8))
+    data = data.resize((224, 224), resample=Image.NEAREST)
+    data = np.array(data)
+    if image_id is None:
+      wandb.log({
+        f"Resolution_{step}": res,
+        f"Resolution_image_{step}": wandb.Image(data),
+      })
+    else:
+      wandb.log({
+        f"Resolution_{image_id}_{step}": res,
+        f"Resolution_image_{image_id}_{step}": wandb.Image(data),
+      })
+  
 def generate_image(
   models_and_tokenizers_to_use,
   target_texts_and_values,
@@ -182,14 +219,15 @@ def generate_image(
   greyscale_only = False,
   gradient_sign_only = False, # to get only the gradient signs, needs 1e4 smaller LR or so
   attack_size_factor = None, #40/255 # for limiting the attack size
-  step_to_show = 10, # how often to show the image during generation
+  step_to_show = 100, # how often to show the image during generation
   multiple_generations_at_once = 1,
   guiding_images_tensor = None,
   separate_image_weights = None,
   inpainting_mask = None,
   image_id = None,
   alpha = 0.3,
-  prev_resolutions = None,
+  prev_resolutions = [],
+  checkpoints = [100,300,1000,3000],
   ):
 
   global all_image_perturbations
@@ -349,44 +387,34 @@ def generate_image(
     ell_infty = np.max(np.abs(collected_images[-1][0]-collected_images[0][0]))*255
 
     if step % step_to_show == 0:
+      if step in checkpoints:
+        log_resolution_images(all_image_perturbations,image_id=image_id,step=step)
+        wandb.log({
+          f"image_{image_id}_{step}": wandb.Image(collected_images[-1][0].transpose([1,2,0])),
+        })
       if image_id is None:
         wandb.log({
           f"loss": loss,
-          f"epoch": step,
-          f"Intermediate_image": wandb.Image(collected_images[-1][0].transpose([1,2,0]))
+          f"epoch": step
         })
       else:
          wandb.log({
           f"loss_{image_id}": loss,
-          f"epoch_{image_id}": step,
-          f"Intermediate_image_{image_id}": wandb.Image(collected_images[-1][0].transpose([1,2,0]))
+          f"epoch_{image_id}": step
         })
 
       print(f"step={step} {losses} ell_infty={int(ell_infty*10)/10}/255")
 
-  perturbation_images = []
+  log_resolution_images(all_image_perturbations,image_id=image_id,step=step)
   for i, p in enumerate(all_image_perturbations):
     data = all_image_perturbations[i][0]
-    res = data.shape[1]
     data = raw_to_real_image(data).detach().cpu().numpy().transpose([1,2,0])
     data = data - np.min(data)
     data = data / np.max(data)
+    res = data.shape[0]
     data = Image.fromarray((data*255).astype(np.uint8))
-    if prev_resolutions is not None:
-        prev_resolutions.append(data)
-    data = data.resize((224, 224), resample=Image.NEAREST)
-    data = np.array(data)
-    if image_id is None:
-      wandb.log({
-        "Resolution": res,
-        "Resolution_image": wandb.Image(data),
-      })
-    else:
-      wandb.log({
-        f"Resolution_{image_id}": res,
-        f"Resolution_image_{image_id}": wandb.Image(data),
-      })
-
+    prev_resolutions.append(data)
+  
   if image_id is None:
     wandb.log({
       f"Final_image": wandb.Image(collected_images[-1][0].transpose([1,2,0])),
@@ -430,6 +458,32 @@ def warp_image(I_pil: Image.Image, flow: torch.Tensor, device='cuda') -> torch.T
 
     return I_warped
 
+def log_of_resolution_images(all_image_perturbations,image_id=None,step=None,starting_flow_image):
+  for i, p in enumerate(all_image_perturbations):
+    if i == len(all_image_perturbations) - 1:
+        data = warp_image(starting_flow_image,all_image_perturbations[i])
+        print(data.shape)
+        data = data.squeeze(0)
+    else:   
+        data = all_image_perturbations[i][0]
+    res = data.shape[1]
+    data = raw_to_real_image(data).detach().cpu().numpy().transpose([1,2,0])
+    data = data - np.min(data)
+    data = data / np.max(data)
+    data = Image.fromarray((data*255).astype(np.uint8))
+    data = data.resize((224, 224), resample=Image.NEAREST)
+    data = np.array(data)
+    if image_id is None:
+      wandb.log({
+        "Resolution": res,
+        "Resolution_image": wandb.Image(data),
+      })
+    else:
+      wandb.log({
+        f"Resolution_{image_id}": res,
+        f"Resolution_image_{image_id}": wandb.Image(data),
+      })
+    
 def generate_image_using_optical_flow(
   models_and_tokenizers_to_use,
   target_texts_and_values,
@@ -456,6 +510,7 @@ def generate_image_using_optical_flow(
   inpainting_mask = None,
   image_id = None,
   alpha = 0.3,
+  checkpoints = [100,300,1000,3000],
   ):
 
   global all_image_perturbations
@@ -634,46 +689,25 @@ def generate_image_using_optical_flow(
     ell_infty = np.max(np.abs(collected_images[-1][0]-collected_images[0][0]))*255
 
     if step % step_to_show == 0:
+      if step in checkpoints:
+        log_of_resolution_images(all_image_perturbations,image_id=image_id,step=step,starting_flow_image=starting_flow_image)
+        wandb.log({
+          f"image_{image_id}": wandb.Image(collected_images[-1][0].transpose([1,2,0])),
+        })
       if image_id is None:
         wandb.log({
           f"loss": loss,
-          f"epoch": step,
-          f"Intermediate_image": wandb.Image(collected_images[-1][0].transpose([1,2,0]))
+          f"epoch": step
         })
       else:
          wandb.log({
           f"loss_{image_id}": loss,
           f"epoch_{image_id}": step,
-          f"Intermediate_image_{image_id}": wandb.Image(collected_images[-1][0].transpose([1,2,0]))
         })
 
       print(f"step={step} {losses} ell_infty={int(ell_infty*10)/10}/255")
 
-  perturbation_images = []
-  for i, p in enumerate(all_image_perturbations):
-    if i == len(all_image_perturbations) - 1:
-        data = warp_image(starting_flow_image,all_image_perturbations[i])
-        print(data.shape)
-        data = data.squeeze(0)
-    else:   
-        data = all_image_perturbations[i][0]
-    res = data.shape[1]
-    data = raw_to_real_image(data).detach().cpu().numpy().transpose([1,2,0])
-    data = data - np.min(data)
-    data = data / np.max(data)
-    data = Image.fromarray((data*255).astype(np.uint8))
-    data = data.resize((224, 224), resample=Image.NEAREST)
-    data = np.array(data)
-    if image_id is None:
-      wandb.log({
-        "Resolution": res,
-        "Resolution_image": wandb.Image(data),
-      })
-    else:
-      wandb.log({
-        f"Resolution_{image_id}": res,
-        f"Resolution_image_{image_id}": wandb.Image(data),
-      })
+  log_of_resolution_images(all_image_perturbations,image_id=image_id,step=step,starting_flow_image=starting_flow_image)
 
   if image_id is None:
     wandb.log({
@@ -762,6 +796,7 @@ def main(config=None):
       image_id = "frame1",
       alpha = config.alpha,
       prev_resolutions = prev_resolutions,
+      checkpoints = config.checkpoints,
     ) 
 
     batch = next(it)
@@ -782,9 +817,11 @@ def main(config=None):
       guiding_images_tensor = guiding_images_batch,
       image_id = "frame2",
       alpha = config.alpha,
+      checkpoints = config.checkpoints,
     )
 
 if __name__ == "__main__":
+    seed_everything(42)
     wandb.login()
 
     models_to_load = [("OpenAI-ViT-B/32",None)]
@@ -795,24 +832,25 @@ if __name__ == "__main__":
     normalize_fns_list = [lambda x: normalize_for_clip(x,mean,std) for (_,_,_,mean,std) in models_and_tokenizers_to_use]
 
     sweep_config = {
-        "method": "bayes",
+        "method": "grid",
         "metric": {
           "name": "loss_frame2",
           "goal": "minimize",
         },
         "parameters": {
           "optimizer": {"values": ["SGD"]},
-          "lr": {"values": [1e-1,1e-2,1e-3,1e-4]},
+          "lr": {"values": [1,5e-1,3e-1,2e-1]},
           "large_resolution": {"values": [224]},
           "resolutions": {"values": [[1,3,7,14,28,56,112,224]]},
           "flow_index": {"values": [4,5,6,7]},
-          "steps": {"values": [100,200,1000,2000,3000]},
+          "steps": {"values": [3000]},
           "jitter_scale": {"values": [0]},
           "noise_scale": {"values": [0.2]},
           "colour_aug": {"values": [False]},  
           "alpha": {"values": [0.4]},
+          "checkpoints": {"values": [[100,300,1000,3000]]},
         }
     }
 
-    sweep_id = wandb.sweep(sweep_config, project="Optical_flow_sweep_lr")
+    sweep_id = wandb.sweep(sweep_config, project="Optical_flow_test")
     wandb.agent(sweep_id, main)
