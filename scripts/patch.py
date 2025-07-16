@@ -411,13 +411,15 @@ def generate_image(
   
   if image_id is None:
     wandb.log({
-      f"Final_image": wandb.Image(collected_images[-1][0].transpose([1,2,0])),
+      f"epoch": step,
+      f"image": wandb.Image(collected_images[-1][0].transpose([1,2,0])),
       f"Ground_truth": wandb.Image(guiding_images_tensor[0].permute([1,2,0]).numpy()),
       f"alpha": alpha,
     })
   else:
     wandb.log({
-      f"Final_image_{image_id}": wandb.Image(collected_images[-1][0].transpose([1,2,0])),
+      f"epoch_{image_id}": step,
+      f"image_{image_id}": wandb.Image(collected_images[-1][0].transpose([1,2,0])),
       f"Ground_truth_{image_id}": wandb.Image(guiding_images_tensor[0].permute([1,2,0]).numpy()),
       f"alpha_{image_id}": alpha,
     })
@@ -475,7 +477,7 @@ def main(config=None):
     ]
 
     loader = load_images(video_frames, batch_size=1)  
-    
+    name = ["frame1","frame2"]
     for i, batch in enumerate(loader):
       guiding_images_batch = batch
 
@@ -490,7 +492,7 @@ def main(config=None):
           noise_scale = config.noise_scale,
           colour_aug = config.color_aug,
           guiding_images_tensor = guiding_images_batch,
-          image_id = None,
+          image_id = name[i],
           alpha = config.alpha,
           step_to_show = 100,
           checkpoints = [100,300,1000,3000],

@@ -390,7 +390,7 @@ def generate_image(
       if step in checkpoints:
         log_resolution_images(all_image_perturbations,image_id=image_id,step=step)
         wandb.log({
-          f"image_{image_id}_{step}": wandb.Image(collected_images[-1][0].transpose([1,2,0])),
+          f"image_{image_id}": wandb.Image(collected_images[-1][0].transpose([1,2,0])),
         })
       if image_id is None:
         wandb.log({
@@ -458,7 +458,7 @@ def warp_image(I_pil: Image.Image, flow: torch.Tensor, device='cuda') -> torch.T
 
     return I_warped
 
-def log_of_resolution_images(all_image_perturbations,image_id=None,step=None,starting_flow_image):
+def log_of_resolution_images(all_image_perturbations,image_id=None,step=None,starting_flow_image=None):
   for i, p in enumerate(all_image_perturbations):
     if i == len(all_image_perturbations) - 1:
         data = warp_image(starting_flow_image,all_image_perturbations[i])
@@ -475,13 +475,13 @@ def log_of_resolution_images(all_image_perturbations,image_id=None,step=None,sta
     data = np.array(data)
     if image_id is None:
       wandb.log({
-        "Resolution": res,
-        "Resolution_image": wandb.Image(data),
+        f"Resolution_{step}": res,
+        f"Resolution_image_{step}": wandb.Image(data),
       })
     else:
       wandb.log({
-        f"Resolution_{image_id}": res,
-        f"Resolution_image_{image_id}": wandb.Image(data),
+        f"Resolution_{image_id}_{step}": res,
+        f"Resolution_image_{image_id}_{step}": wandb.Image(data),
       })
     
 def generate_image_using_optical_flow(
@@ -842,13 +842,13 @@ if __name__ == "__main__":
           "lr": {"values": [1,5e-1,3e-1,2e-1]},
           "large_resolution": {"values": [224]},
           "resolutions": {"values": [[1,3,7,14,28,56,112,224]]},
-          "flow_index": {"values": [4,5,6,7]},
+          "flow_index": {"values": [3]},
           "steps": {"values": [3000]},
           "jitter_scale": {"values": [0]},
           "noise_scale": {"values": [0.2]},
           "colour_aug": {"values": [False]},  
           "alpha": {"values": [0.4]},
-          "checkpoints": {"values": [[100,300,1000,3000]]},
+          "checkpoints": {"values": [[100,300,1000]]},
         }
     }
 
