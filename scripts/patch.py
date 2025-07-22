@@ -106,7 +106,7 @@ def get_many_image_features(model, batch_of_images, vision_model):
 
   # print(torch.nn.functional.cosine_similarity(cls_embedding, clip_image_features_normed).mean())
   # print(sequence.shape)
-  image_features = sequence
+  image_features = cls_token
 
   proj_layer = vision_model.visual_projection
   
@@ -126,7 +126,7 @@ def loss_between_images_and_text(
   text_features_normed = text_features / text_features.norm(dim=-1, keepdim=True) 
   image_features = get_many_image_features(model, batch_of_images, vision_model)
   
-  text_features_normed = text_features_normed.expand(32,50,512)
+  text_features_normed = text_features_normed.expand(32,512)
 
   scores = F.cosine_similarity(image_features, text_features_normed, dim=-1)
   
@@ -135,11 +135,12 @@ def loss_between_images_and_text(
   # weighted_loss = (scores * attn_weights)
   # ssl = spatial_smoothing_loss(image_features[:,1:,:], (7,7))
 
-  cls_score = scores[:,0]
-  patch_score = scores[:,1:].mean(dim=-1)
+  # cls_score = scores[:,0]
+  # patch_score = scores[:,1:].mean(dim=-1)
 
   
-  return alpha * cls_score.mean() + (1-alpha) * patch_score.mean()
+  # return alpha * cls_score.mean() + (1-alpha) * patch_score.mean()
+  return scores.mean()
 
 def add_jitter(x,size=3,res=224):
   in_res = x.shape[2]
@@ -209,7 +210,7 @@ def generate_image(
   target_texts_and_values,
   starting_image = None,
   original_resolution = 224,
-  large_resolution = 224, # adding the buffer on the side
+  large_resolution = 336, # adding the buffer on the side
   resolutions = [1,3,7,14,28,56,112,224],
   batch_size = 32,
   lr = 2e-1,
@@ -221,7 +222,7 @@ def generate_image(
   greyscale_only = False,
   gradient_sign_only = False, # to get only the gradient signs, needs 1e4 smaller LR or so
   attack_size_factor = None, #40/255 # for limiting the attack size
-  step_to_show = 100, # how often to show the image during generation
+  step_to_show = 10, # how often to show the image during generation
   multiple_generations_at_once = 1,
   guiding_images_tensor = None,
   separate_image_weights = None,
@@ -388,12 +389,12 @@ def generate_image(
     ell_infty = np.max(np.abs(collected_images[-1][0]-collected_images[0][0]))*255
 
     if step % step_to_show == 0:
-      if step in checkpoints:
-        log_resolution_images(all_image_perturbations,image_id=image_id,step=step)
-        wandb.log({
-          f"epoch": step,
-          f"image_{image_id}": wandb.Image(collected_images[-1][0].transpose([1,2,0])),
-        })
+      # log_resolution_images(all_image_perturbations,image_id=image_id,step=step)
+      wandb.log({
+        f"epoch": step,
+        f"image_{image_id}": wandb.Image(collected_images[-1][0].transpose([1,2,0])),
+      })
+      
       if image_id is None:
         wandb.log({
           f"loss": loss,
@@ -414,14 +415,14 @@ def generate_image(
       f"epoch": step,
       f"image": wandb.Image(collected_images[-1][0].transpose([1,2,0])),
       f"Ground_truth": wandb.Image(guiding_images_tensor[0].permute([1,2,0]).numpy()),
-      f"alpha": alpha,
+      # f"alpha": alpha,
     })
   else:
     wandb.log({
       f"epoch_{image_id}": step,
       f"image_{image_id}": wandb.Image(collected_images[-1][0].transpose([1,2,0])),
       f"Ground_truth_{image_id}": wandb.Image(guiding_images_tensor[0].permute([1,2,0]).numpy()),
-      f"alpha_{image_id}": alpha,
+      # f"alpha_{image_id}": alpha,
     })
   return collected_images
 
@@ -466,18 +467,29 @@ def load_images(image_paths, batch_size=32):
 def main(config=None):
   with wandb.init(config=config):
     config = wandb.config
-    image_path = [
-        "../real_images/girl.png",
-        # "../real_images/bike.jpg",
-        # "../real_images/bus.jpg",
+    
+    exp_img = [
+      "../exp_img/bus.png",
+      "../exp_img/dog.png",
+      "../exp_img/elephant.png",
+      "../exp_img/kite.png",
+      "../exp_img/man.png",
+      "../exp_img/owl.png",
+      "../exp_img/pizza.png",
+      "../exp_img/plane.png",
+      "../exp_img/stop.png",
+      "../exp_img/teddybear.png",
+      "../exp_img/truck.png",
+      "../exp_img/woman_dog.png",
     ]
+    
     video_frames = [
         "../video_frames/thumb_0002.png",
         "../video_frames/thumb_0003.png",
     ]
 
-    loader = load_images(video_frames, batch_size=1)  
-    name = ["frame1","frame2"]
+    loader = load_images(exp_img, batch_size=1)
+    name = ["bus","dog","elephant","kite","man","owl","pizza","plane","stop","teddybear","truck","woman_dog"]
     for i, batch in enumerate(loader):
       guiding_images_batch = batch
 
@@ -485,7 +497,7 @@ def main(config=None):
           models_and_tokenizers_to_use,
           target_texts_and_values = [],
           lr = config.lr,
-          large_resolution = 224,
+          large_resolution = 336,
           resolutions = config.resolutions,
           steps = config.steps,
           jitter_scale = config.jitter_scale,
@@ -493,9 +505,8 @@ def main(config=None):
           colour_aug = config.color_aug,
           guiding_images_tensor = guiding_images_batch,
           image_id = name[i],
-          alpha = config.alpha,
-          step_to_show = 100,
-          checkpoints = [100,300,1000,3000],
+          alpha = 0.3,
+          step_to_show = 10,
       ) 
 
 if __name__ == "__main__":
@@ -508,6 +519,8 @@ if __name__ == "__main__":
     models_and_tokenizers_to_use = [x for i,x in enumerate(models_and_tokenizers) if i in chosen_model_ids]
     normalize_fns_list = [lambda x: normalize_for_clip(x,mean,std) for (_,_,_,mean,std) in models_and_tokenizers_to_use]
 
+    resolutions = [f"{i}" for i in range(1,337)]
+
     sweep_config = {
         "method": "grid",
         "metric": {
@@ -516,15 +529,30 @@ if __name__ == "__main__":
         },
         "parameters": {
           "optimizer": {"values": ["SGD"]},
-          "lr": {"values": [1,5e-1,3e-1,2e-1]},
-          "resolutions": {"values": [[1,3,7,14,28,56,112,224]]},
-          "steps": {"values": [3000]},
-          "jitter_scale": {"values": [0]},
+          "lr": {"values": [2e-1]},
+          "resolutions": {"values": [resolutions]},
+          "steps": {"values": [100]},
+          "jitter_scale": {"values": [56]},
           "noise_scale": {"values": [0.2]},
-          "color_aug": {"values": [False]},  
-          "alpha": {"values": [0.4]},
+          "color_aug": {"values": [False]},
         }
     }
 
-    sweep_id = wandb.sweep(sweep_config, project="Optical_flow_test")
-    wandb.agent(sweep_id, main)
+    # sweep_id = wandb.sweep(sweep_config, project="Optical_flow_test")
+    # wandb.agent(sweep_id, main)
+    
+    run_config = {
+        "project": "Paper_experiments",
+        "name": "CLSwithXYshift56",
+        "parameters": {
+          "optimizer": {"values": ["SGD"]},
+          "lr": {"values": [2e-1]},
+          "large_resolution": {"values": [336]},
+          "resolutions": {"values": [resolutions]},
+          "steps": {"values": [100]},
+          "jitter_scale": {"values": [56]},
+          "noise_scale": {"values": [0.2]},
+        }
+    }
+
+    main(run_config)
