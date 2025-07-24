@@ -5,7 +5,7 @@
 #SBATCH --mem-per-cpu=3G
 #SBATCH --time=5-00:00:00
 #SBATCH --mail-type=END
-#SBATCH -w gnode080
+#SBATCH -w gnode081
 
 eval "$(conda shell.bash hook)"
 conda activate DASpatch
