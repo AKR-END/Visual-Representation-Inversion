@@ -1,0 +1,16 @@
+{"time":"2025-07-26T17:03:15.298797727+05:30","level":"INFO","msg":"stream: starting","core version":"0.20.1","symlink path":"/home2/akr/DAS/modules/wandb/run-20250726_170315-u99l3pd8/logs/debug-core.log"}
+{"time":"2025-07-26T17:03:15.757567856+05:30","level":"INFO","msg":"stream: created new stream","id":"u99l3pd8"}
+{"time":"2025-07-26T17:03:15.757663459+05:30","level":"INFO","msg":"stream: started","id":"u99l3pd8"}
+{"time":"2025-07-26T17:03:15.757710559+05:30","level":"INFO","msg":"writer: Do: started","stream_id":"u99l3pd8"}
+{"time":"2025-07-26T17:03:15.757772409+05:30","level":"INFO","msg":"sender: started","stream_id":"u99l3pd8"}
+{"time":"2025-07-26T17:03:15.7578117+05:30","level":"INFO","msg":"handler: started","stream_id":"u99l3pd8"}
+{"time":"2025-07-26T17:03:16.099854689+05:30","level":"INFO","msg":"Starting system monitor"}
+{"time":"2025-07-26T17:03:17.031239756+05:30","level":"INFO","msg":"Stopping system monitor"}
+{"time":"2025-07-26T17:03:17.031322085+05:30","level":"INFO","msg":"Stopped system monitor"}
+{"time":"2025-07-26T17:03:17.991835392+05:30","level":"INFO","msg":"handler: operation stats","stats":{"operations":[{"desc":"uploading config.yaml","runtime_seconds":0.079452785,"progress":"890B/890B"}],"total_operations":1}}
+{"time":"2025-07-26T17:03:18.294093296+05:30","level":"INFO","msg":"fileTransfer: Close: file transfer manager closed"}
+{"time":"2025-07-26T17:03:18.690447804+05:30","level":"INFO","msg":"stream: closing","id":"u99l3pd8"}
+{"time":"2025-07-26T17:03:18.690473441+05:30","level":"INFO","msg":"handler: closed","stream_id":"u99l3pd8"}
+{"time":"2025-07-26T17:03:18.690493077+05:30","level":"INFO","msg":"writer: Close: closed","stream_id":"u99l3pd8"}
+{"time":"2025-07-26T17:03:18.690509144+05:30","level":"INFO","msg":"sender: closed","stream_id":"u99l3pd8"}
+{"time":"2025-07-26T17:03:18.691250564+05:30","level":"INFO","msg":"stream: closed","id":"u99l3pd8"}

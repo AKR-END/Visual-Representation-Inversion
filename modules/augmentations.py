@@ -1,27 +1,39 @@
-# augmentations.py
-import numpy as np
 import torch
-from torchvision import transforms
+import numpy as np
 
 class Augmentor:
-    def __init__(self, jitter: int = 3, noise: float = 0.1):
-        self.jitter = jitter
-        self.noise  = noise
+    def __init__(self, augmentation_copies, jitter_scale, noise_scale):
+        self.augmentation_copies = augmentation_copies
+        self.jitter_scale = jitter_scale
+        self.noise_scale = noise_scale
 
-    def _jitter(self, x):
-        h = x.shape[-1]
-        dx, dy = np.random.randint(-self.jitter, self.jitter+1, size=2)
-        y = torch.roll(x, shifts=(dx, dy), dims=(-2, -1))
-        start = (h - 224) // 2
-        return y[..., start:start+224, start:start+224]
+    def add_jitter(self,x):
+        in_res = x.shape[2]
+        if self.jitter_scale > 0:
+            x_shift = np.random.choice(range(-self.jitter_scale,self.jitter_scale+1))
+            y_shift = np.random.choice(range(-self.jitter_scale,self.jitter_scale+1))
+        elif self.jitter_scale == 0:
+            x_shift = 0
+            y_shift = 0
+        x = torch.roll(x,shifts=(x_shift, y_shift),dims=(-2,-1))
+        x = x[:,:,(in_res-224)//2:(in_res-224)//2+224,(in_res-224)//2:(in_res-224)//2+224]
+        return x
 
-    def _noise(self, x):
-        return x + torch.rand_like(x) * self.noise
+    def add_noise(self,x):
+        return x + (torch.rand_like(x))*self.noise_scale
+    
+    def make_image_augmentations(
+        self,
+        image_in,
+        clip = True,
+        ):
 
-    def __call__(self, img: torch.Tensor, count: int = 1):
-        outs = []
-        for _ in range(count):
-            y = self._jitter(img) if self.jitter else img
-            y = self._noise(y)   if self.noise  else y
-            outs.append(y)
-        return torch.clamp(torch.stack(outs), 0, 1)
+        images_collected = []
+
+        for _ in range(self.augmentation_copies):
+            image_resized_now = image_in
+            image_resized_now = self.add_jitter(image_resized_now) if self.jitter_scale is not None else self.add_jitter(image_resized_now)
+            image_resized_now = self.add_noise(image_resized_now) if self.noise_scale is not None else image_resized_now
+            images_collected.append(image_resized_now)
+
+        return torch.clip((torch.concatenate(images_collected,axis=0)),0,1) if clip else (torch.concatenate(images_collected,axis=0))

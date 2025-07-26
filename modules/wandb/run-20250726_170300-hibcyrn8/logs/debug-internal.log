@@ -1,0 +1,16 @@
+{"time":"2025-07-26T17:03:01.101502042+05:30","level":"INFO","msg":"stream: starting","core version":"0.20.1","symlink path":"/home2/akr/DAS/modules/wandb/run-20250726_170300-hibcyrn8/logs/debug-core.log"}
+{"time":"2025-07-26T17:03:01.559040689+05:30","level":"INFO","msg":"stream: created new stream","id":"hibcyrn8"}
+{"time":"2025-07-26T17:03:01.559130082+05:30","level":"INFO","msg":"stream: started","id":"hibcyrn8"}
+{"time":"2025-07-26T17:03:01.559213762+05:30","level":"INFO","msg":"writer: Do: started","stream_id":"hibcyrn8"}
+{"time":"2025-07-26T17:03:01.559241562+05:30","level":"INFO","msg":"handler: started","stream_id":"hibcyrn8"}
+{"time":"2025-07-26T17:03:01.559266446+05:30","level":"INFO","msg":"sender: started","stream_id":"hibcyrn8"}
+{"time":"2025-07-26T17:03:01.965305729+05:30","level":"INFO","msg":"Starting system monitor"}
+{"time":"2025-07-26T17:03:02.887120361+05:30","level":"INFO","msg":"Stopping system monitor"}
+{"time":"2025-07-26T17:03:02.887213745+05:30","level":"INFO","msg":"Stopped system monitor"}
+{"time":"2025-07-26T17:03:03.846063265+05:30","level":"INFO","msg":"handler: operation stats","stats":{"operations":[{"desc":"uploading config.yaml","runtime_seconds":0.241271663,"progress":"890B/890B"}],"total_operations":1}}
+{"time":"2025-07-26T17:03:03.960925621+05:30","level":"INFO","msg":"fileTransfer: Close: file transfer manager closed"}
+{"time":"2025-07-26T17:03:04.449977578+05:30","level":"INFO","msg":"stream: closing","id":"hibcyrn8"}
+{"time":"2025-07-26T17:03:04.450002442+05:30","level":"INFO","msg":"handler: closed","stream_id":"hibcyrn8"}
+{"time":"2025-07-26T17:03:04.450020638+05:30","level":"INFO","msg":"writer: Close: closed","stream_id":"hibcyrn8"}
+{"time":"2025-07-26T17:03:04.450074802+05:30","level":"INFO","msg":"sender: closed","stream_id":"hibcyrn8"}
+{"time":"2025-07-26T17:03:04.450832848+05:30","level":"INFO","msg":"stream: closed","id":"hibcyrn8"}
