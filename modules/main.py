@@ -136,6 +136,7 @@ def generate_image(
     ):
 
     aug = Augmentor(augmentation_copies, jitter_scale, noise_scale)
+    pert = Perturbations(resolutions)
     global all_image_perturbations
     global collected_images
 
@@ -164,7 +165,7 @@ def generate_image(
     very_start_image = np.array(np_image_now)
 
     # getting all perturbations at all resolutions to train
-    pert = Perturbations(resolutions)
+    
     all_image_perturbations = pert.generate_perturbations()
 
     optimizer = SGD(all_image_perturbations,lr=lr)#, weight_decay=1e-5)

@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "/home2/akr/DAS/modules/main.py", line 412, in main
-    collected_images = generate_image(
-                       ^^^^^^^^^^^^^^^
-TypeError: generate_image() got an unexpected keyword argument 'target_texts_and_values'
