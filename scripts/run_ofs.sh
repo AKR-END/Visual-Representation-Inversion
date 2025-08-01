@@ -10,4 +10,4 @@
 eval "$(conda shell.bash hook)"
 conda activate DASpatch
 
-python of_simul.py
+python ofs_chunk.py

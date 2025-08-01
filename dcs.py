@@ -4,8 +4,21 @@ from torchvision import transforms
 from transformers import AutoModel, AutoImageProcessor
 import os
 from torch.utils.data import Dataset, DataLoader
+import numpy as np
 
 os.environ['TORCH_HOME'] = '/scratch/akr'
+
+
+def seed_everything(seed=0, harsh=False):
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+    np.random.seed(seed)
+    torch.backends.cudnn.benchmark = True
+
+    if harsh:
+        torch.backends.cudnn.enabled = False
+        torch.backends.cudnn.benchmark = False
+        torch.backends.cudnn.deterministic = True
 
 # -------------------------------
 # Load DINOv1 (ViT-B/16)
@@ -26,17 +39,15 @@ def get_dinov1_embeddings(image_path: str):
     image_tensor = dinov1_transform(image).unsqueeze(0)
 
     with torch.no_grad():
-        output = dinov1_model.forward_features(image_tensor)
-        cls_token = output[:, 0]
-        patch_tokens = output[:, 1:]
-    return cls_token, patch_tokens
+        output = dinov1_model(image_tensor)
+    return output
 
 
 # -------------------------------
 # Load DINOv2 (ViT-B/14)
 # -------------------------------
-dinov2_processor = AutoImageProcessor.from_pretrained("facebook/dinov2-vitb14", cache_dir="/scratch/akr")
-dinov2_model = AutoModel.from_pretrained("facebook/dinov2-vitb14", cache_dir="/scratch/akr")
+dinov2_processor = AutoImageProcessor.from_pretrained("facebook/dinov2-base", cache_dir="/scratch/akr")
+dinov2_model = AutoModel.from_pretrained("facebook/dinov2-base", cache_dir="/scratch/akr")
 dinov2_model.eval()
 
 def get_dinov2_embeddings(image_path: str):
@@ -46,9 +57,7 @@ def get_dinov2_embeddings(image_path: str):
     with torch.no_grad():
         outputs = dinov2_model(**inputs)
         tokens = outputs.last_hidden_state
-        cls_token = tokens[:, 0]
-        patch_tokens = tokens[:, 1:]
-    return cls_token, patch_tokens
+    return tokens[:, 0, :]
 
 
 exp_img = [
@@ -67,7 +76,7 @@ exp_img = [
 ]
 
 output_cls = [
-    "output_cls/bus.jpg",
+    "output_cls/bus.png",
     "output_cls/dog.png",
     "output_cls/elephant.png",
     "output_cls/kite.png",
@@ -81,23 +90,8 @@ output_cls = [
     "output_cls/woman_dog.png",
 ]
 
-output_patch = [
-    "output_patch/bus.jpg",
-    "output_patch/dog.png",
-    "output_patch/elephant.png",
-    "output_patch/kite.png",
-    "output_patch/man.png",
-    "output_patch/owl.png",
-    "output_patch/pizza.png",
-    "output_patch/plane.png",
-    "output_patch/stop.png",
-    "output_patch/teddybear.png",
-    "output_patch/truck.png",
-    "output_patch/woman_dog.png",
-]
-
 output_cp = [
-    "output_cp/bus.jpg",
+    "output_cp/bus.png",
     "output_cp/dog.png",
     "output_cp/elephant.png",
     "output_cp/kite.png",
@@ -111,70 +105,32 @@ output_cp = [
     "output_cp/woman_dog.png",
 ]
 
-class ImageDataset(Dataset):
-    def __init__(self, image_paths):
-        self.image_paths = image_paths
+output_patch = [
+    "output_patch/bus.png",
+    "output_patch/dog.png",
+    "output_patch/elephant.png",
+    "output_patch/kite.png",
+    "output_patch/man.png",
+    "output_patch/owl.png",
+    "output_patch/pizza.png",
+    "output_patch/plane.png",
+    "output_patch/stop.png",
+    "output_patch/teddybear.png",
+    "output_patch/truck.png",
+    "output_patch/woman_dog.png",
+]
 
-        # Define the transformation pipeline
-        self.transform = transforms.Compose([
-            transforms.Resize(224),  # Resize shorter side to 224, maintain aspect ratio
-            transforms.CenterCrop(224),  # Crop the center 224x224
-            transforms.ToTensor(),  # Convert to tensor and normalize to [0,1]
-        ])
-
-    def __len__(self):
-        return len(self.image_paths)
-
-    def __getitem__(self, idx):
-        img_path = self.image_paths[idx]
-        image = Image.open(img_path).convert('RGB')
-        tensor = self.transform(image)
-        return tensor
-
-def load_images(image_paths, batch_size=32):
-    """
-    Load images from list of paths and return batched tensor
-
-    Args:
-        image_paths (list): List of paths to image files
-        batch_size (int): Size of batches to return
-
-    Returns:
-        DataLoader that yields tensors of shape [batch_size, 3, 224, 224]
-    """
-    dataset = ImageDataset(image_paths)
-    dataloader = DataLoader(dataset,
-                          batch_size=batch_size,
-                          shuffle=False,
-                          num_workers=4)
-    return dataloader
-
-
-loader_gt = load_images(exp_img, batch_size=1)
-it_gt = iter(loader_gt)
-batch_gt = next(it_gt)
-
-loader_cls = load_images(output_cls, batch_size=1)
-it_cls = iter(loader_cls)
-batch_cls = next(it_cls)
-
-loader_patch = load_images(output_patch, batch_size=1)
-it_patch = iter(loader_patch)
-batch_patch = next(it_patch)
-
-loader_cp = load_images(output_cp, batch_size=1)
-it_cp = iter(loader_cp)
-batch_cp = next(it_cp)
+seed_everything(0, harsh=True)
 
 
 for i in range(len(exp_img)):
-    exp_img_cls, exp_img_patch = get_dinov1_embeddings(exp_img[i])
-    output_cls_cls, output_cls_patch = get_dinov1_embeddings(output_cls[i])
-    output_patch_cls, output_patch_patch = get_dinov1_embeddings(output_patch[i])
-    output_cp_cls, output_cp_patch = get_dinov1_embeddings(output_cp[i])
+    exp_img_1 = get_dinov2_embeddings(exp_img[i])
+    output_cls_1 = get_dinov2_embeddings(output_cls[i])
+    output_cp_1 = get_dinov2_embeddings(output_cp[i])
+    output_patch_1 = get_dinov2_embeddings(output_patch[i])
 
     print("--------------------------------")
     print(exp_img[i])
-    print("gt vs cls: cls", torch.cosine_similarity(exp_img_cls, output_cls_cls, dim=1), "patch", torch.cosine_similarity(exp_img_patch, output_cls_patch, dim=1))
-    print("gt vs patch: cls", torch.cosine_similarity(exp_img_cls, output_patch_cls, dim=1), "patch", torch.cosine_similarity(exp_img_patch, output_patch_patch, dim=1))
-    print("gt vs cp: cls", torch.cosine_similarity(exp_img_cls, output_cp_cls, dim=1), "patch", torch.cosine_similarity(exp_img_patch, output_cp_patch, dim=1))
+    print("gt vs cls: ", torch.cosine_similarity(exp_img_1, output_cls_1, dim=1))
+    print("gt vs cp: ", torch.cosine_similarity(exp_img_1, output_cp_1, dim=1))
+    print("gt vs patch: ", torch.cosine_similarity(exp_img_1, output_patch_1, dim=1))

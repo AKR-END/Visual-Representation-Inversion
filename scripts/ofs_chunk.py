@@ -99,15 +99,9 @@ def get_many_image_features(model, batch_of_images, vision_model):
   cls_token     = sequence[:, 0]        
   patch_tokens  = sequence[:, 1:]       
   
-  cls_embedding = vision_model.visual_projection(cls_token)  
-  cls_embedding = cls_embedding / cls_embedding.norm(dim=-1, keepdim=True)  
-
-  # print(torch.nn.functional.cosine_similarity(cls_embedding, clip_image_features_normed).mean())
-  # print(sequence.shape)
   image_features = sequence
 
   proj_layer = vision_model.visual_projection
-  
   image_features = proj_layer(image_features)  
   image_features = image_features / image_features.norm(dim=-1, keepdim=True) 
   return image_features
@@ -236,7 +230,6 @@ def log_of_resolution_images(all_image_perturbations,step=None,starting_flow_ima
     if i >= 8:
       if i == 8:
           data = warp_image(starting_flow_image,all_image_perturbations[i])
-          print(data.shape)
           data = data.squeeze(0)
       else:   
           data = all_image_perturbations[i][0]
@@ -351,7 +344,9 @@ def generate_image(
   ]
   flow_res = resolutions[flow_index]
   for i, res in enumerate(resolutions):
+    print(i,flow_index)
     if i == flow_index:
+      print(res)
       all_image_perturbations.append(
         torch.tensor(
             np.ones((2, flow_res, flow_res)) * 0.0,
@@ -361,6 +356,7 @@ def generate_image(
         )
       )
     elif i > flow_index:
+      print(res)
       all_image_perturbations.append(
         torch.tensor(
             np.ones((multiple_generations_at_once, 3, res, res)) * 0.0,
@@ -371,7 +367,8 @@ def generate_image(
       )
     else:
       continue
-  
+
+  print(len(all_image_perturbations))
   
 
   optimizer = SGD(all_image_perturbations,lr=lr)#, weight_decay=1e-5)
@@ -396,7 +393,6 @@ def generate_image(
           flow_image = 0.0
           for i in range(flow_index+1):
             data = all_image_perturbations[i][0].unsqueeze(0)
-            print(data.shape)
             upscaled_perturbation_now = F.interpolate(data, size=(flow_res, flow_res), mode='bicubic' if data.shape[1] > 1 else 'nearest')
             flow_image += upscaled_perturbation_now
           image = warp_image(convert_to_image(flow_image.squeeze(0)),p)
@@ -610,6 +606,7 @@ def main(config=None):
       alpha = config.alpha,
       checkpoints = config.checkpoints,
       step_to_show=config.step_to_show,
+      flow_index=config.flow_index,
     ) 
 
 if __name__ == "__main__":
@@ -636,7 +633,7 @@ if __name__ == "__main__":
           "large_resolution": {"values": [224]},
           "resolutions": {"values": [[1,3,7,14,28,56,112,224]]},
           "flow_index": {"values": [2,3,4,5]},
-          "steps": {"values": [1500]},
+          "steps": {"values": [3000]},
           "jitter_scale": {"values": [0]},
           "noise_scale": {"values": [0.2]},
           "colour_aug": {"values": [False]},  
