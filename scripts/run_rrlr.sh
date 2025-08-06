@@ -10,4 +10,4 @@
 eval "$(conda shell.bash hook)"
 conda activate DASpatch
 
-python patch.py
+python dino.py

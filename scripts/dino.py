@@ -44,16 +44,15 @@ def load_models_and_tokenizers(models_to_load):
 
         print(f"Loading {model_str} on data {data_str}")
 
-        if model_str.lower().startswith("dino_v1"):
-            # Load DINOv1 via timm
-            model = timm.create_model("dino_vitb16", pretrained=True)  # adjust variant if needed
-            model.eval()
-            model.to("cuda")
+        # Load DINOv1 via timm
+        model = torch.hub.load('facebookresearch/dino:main', 'dino_vitb16')
+        model.eval()
+        model.to("cuda")
 
-            # DINOv1 is vision-only; no tokenizer
-            embedding_dim = model.embed_dim if hasattr(model, "embed_dim") else 768  # typically 768
+        # DINOv1 is vision-only; no tokenizer
+        embedding_dim = model.embed_dim if hasattr(model, "embed_dim") else 768  # typically 768
 
-            models_and_tokenizers.append((model, None, None, embedding_dim, None))
+        models_and_tokenizers.append((model, None, None, embedding_dim, None))
 
     return models_and_tokenizers
 
@@ -67,11 +66,12 @@ def real_to_raw_image(real_image,eps=1e-5):
 
 def get_many_image_features(model, batch_of_images):
     inputs = batch_of_images.to("cuda")
-    with torch.no_grad():
-        # ViT-based DINO exposes forward_features; returns token sequence where first is CLS
-        features = model.forward_features(inputs)  # [B, N_tokens, embed_dim]
-        cls_token = features[:, 0]  # [B, embed_dim]
-        cls_embedding = cls_token / cls_token.norm(dim=-1, keepdim=True)
+    for p in model.parameters():
+      p.requires_grad_(False)
+    # ViT-based DINO exposes forward_features; returns token sequence where first is CLS
+    features = model(inputs)  # [B, N_tokens, embed_dim]
+    cls_token = features  # [B, embed_dim]
+    cls_embedding = cls_token / cls_token.norm(dim=-1, keepdim=True)
     return cls_embedding  # [B, embed_dim]
 
 
@@ -339,7 +339,7 @@ def main(config=None):
     config = wandb.config
     
     exp_img = [
-      "../exp_img/bus.jpg",
+      "../exp_img/bus.png",
       "../exp_img/dog.png",
       "../exp_img/elephant.png",
       "../exp_img/kite.png",
@@ -385,6 +385,7 @@ if __name__ == "__main__":
 
     chosen_model_ids = [0]
     models_and_tokenizers_to_use = [x for i,x in enumerate(models_and_tokenizers) if i in chosen_model_ids]
+    print(len(models_and_tokenizers_to_use))
 
     resolutions = [i for i in range(1,337)]
     resolutions_244 = [i for i in range(1,245)]
@@ -402,12 +403,12 @@ if __name__ == "__main__":
           "lr": {"values": [2,1,5e-1,3e-1,2e-1]},
           "large_resolution": {"values": [224]},
           "resolutions": {"values": [half_resolutions]},
-          "steps": {"values": [1000]},
+          "steps": {"values": [500]},
           "jitter_scale": {"values": [0]},
           "noise_scale": {"values": [0.2]},
           "augmentation_copies": {"values": [32]},
         }
     }
 
-    sweep_id = wandb.sweep(sweep_config, project="Paper_experiments")
+    sweep_id = wandb.sweep(sweep_config, project="Dino_Test")
     wandb.agent(sweep_id, main)
