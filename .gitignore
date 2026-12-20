@@ -52,4 +52,15 @@ venv.bak/
 
 # Temporary files
 *.tmp
-*.temp 
+*.temp
+
+# Local files
+.env.*
+!.env.example
+.venv/
+.ipynb_checkpoints/
+
+# Local files
+/clips/
+/frames/
+slurm-*.out
