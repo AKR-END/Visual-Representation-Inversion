@@ -64,3 +64,17 @@ venv.bak/
 /clips/
 /frames/
 slurm-*.out
+
+# Local video inputs, extracted frames and cluster output
+*.mov
+*.MOV
+*.mp4
+*.MP4
+*.avi
+*.mkv
+*.webm
+*.m4v
+/extracted_frames/
+/video_dataset/
+/logs/
+slurm-*.err
