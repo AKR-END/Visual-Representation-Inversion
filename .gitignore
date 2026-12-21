@@ -54,6 +54,17 @@ venv.bak/
 *.tmp
 *.temp
 
+# Local files
+.env.*
+!.env.example
+.venv/
+.ipynb_checkpoints/
+
+# Local files
+/clips/
+/frames/
+slurm-*.out
+
 # Local video inputs, extracted frames and cluster output
 *.mov
 *.MOV
@@ -66,5 +77,4 @@ venv.bak/
 /extracted_frames/
 /video_dataset/
 /logs/
-slurm-*.out
 slurm-*.err
